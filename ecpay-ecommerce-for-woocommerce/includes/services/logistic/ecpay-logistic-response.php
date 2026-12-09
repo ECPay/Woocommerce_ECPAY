@@ -307,12 +307,13 @@ class Wooecpay_Logistic_Response {
                 'hashMethod' => 'md5',
             ]);
             $checkoutResponse = $factory->create(VerifiedArrayResponse::class);
+            $info             = $checkoutResponse->get($_POST);
 
-            if (isset($_POST['MerchantTradeNo'])) {
+            if (isset($info['MerchantTradeNo'])) {
 
-                $order_id = $this->logisticHelper->get_order_id_by_merchant_trade_no($_POST);
+                $order_id = $this->logisticHelper->get_order_id_by_merchant_trade_no($info);
 
-                ecpay_log('接收物流貨態回傳 ' . print_r($_POST, true), 'B00020', $order_id);
+                ecpay_log('接收物流貨態回傳 ' . print_r($info, true), 'B00020', $order_id);
 
                 if ($order = wc_get_order($order_id)) {
 
@@ -324,8 +325,8 @@ class Wooecpay_Logistic_Response {
                     // 判斷是否為綠界物流
                     if ($this->logisticHelper->is_ecpay_logistics($shipping_method_id)) {
 
-                        $RtnMsg  = sanitize_text_field($_POST['RtnMsg']);
-                        $RtnCode = sanitize_text_field($_POST['RtnCode']);
+                        $RtnMsg  = esc_html($info['RtnMsg']);
+                        $RtnCode = esc_html($info['RtnCode']);
 
                         $order->add_order_note('物流貨態回傳:' . $RtnMsg . ' (' . $RtnCode . ')');
                         $order->save();
@@ -336,7 +337,7 @@ class Wooecpay_Logistic_Response {
             }
 
         } catch (RtnException $e) {
-            ecpay_log('[Exception] ' . '(' . $e->getCode() . ')' . $e->getMessage() . print_r($_POST, true), 'B90020', $order_id ?: $_POST['MerchantTradeNo']);
+            ecpay_log('[Exception] ' . '(' . $e->getCode() . ')' . $e->getMessage() . print_r($info ?? $_POST, true), 'B90020', $order_id ?? ($info['MerchantTradeNo'] ?? 0));
             echo wp_kses_post('(' . $e->getCode() . ')' . $e->getMessage()) . PHP_EOL;
         }
 
