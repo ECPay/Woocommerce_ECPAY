@@ -7,6 +7,10 @@ use Helpers\Logger\Wooecpay_Logger;
 use Helpers\Logistic\Wooecpay_Logistic_Helper;
 use Helpers\Payment\Wooecpay_Payment_Helper;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class Wooecpay_Order
 {
     protected $loggerHelper;
@@ -109,7 +113,7 @@ class Wooecpay_Order
             echo '<style>.logistic_button_display {display: inline-block;}</style>';
         }
 
-        echo wp_kses_post('<p><strong>帳單姓名:<br/></strong>' . $order->get_billing_last_name() . ' ' . $order->get_billing_first_name() . '</p>');
+        echo '<p><strong>帳單姓名:<br/></strong>' . esc_html( $order->get_billing_last_name() . ' ' . $order->get_billing_first_name() ) . '</p>';
     }
 
     /**
@@ -120,39 +124,38 @@ class Wooecpay_Order
         $payment_method = $order->get_payment_method();
 
         echo '<p>&nbsp;</p>';
-        echo '<h3>' . __('Gateway info', 'ecpay-ecommerce-for-woocommerce') . '</h3>';
+        echo '<h3>' . esc_html__('Gateway info', 'ecpay-ecommerce-for-woocommerce') . '</h3>';
 
-        echo wp_kses_post('<p><strong>' . __('Payment Type', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . $order->get_payment_method_title() . '</p>');
+        echo '<p><strong>' . esc_html__('Payment Type', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . esc_html($order->get_payment_method_title()) . '</p>';
 
         switch ($payment_method) {
             case 'Wooecpay_Gateway_Credit':
             case 'Wooecpay_Gateway_Dca':
-                echo wp_kses_post('<p><strong>信用卡前六碼:&nbsp;</strong>' . $order->get_meta('_ecpay_card6no', true) . '</p>');
-                echo wp_kses_post('<p><strong>信用卡後四碼:&nbsp;</strong>' . $order->get_meta('_ecpay_card4no', true) . '</p>');
+                echo '<p><strong>信用卡前六碼:&nbsp;</strong>' . esc_html($order->get_meta('_ecpay_card6no', true)) . '</p>';
+                echo '<p><strong>信用卡後四碼:&nbsp;</strong>' . esc_html($order->get_meta('_ecpay_card4no', true)) . '</p>';
                 break;
             case 'Wooecpay_Gateway_Credit_Installment':
-                echo wp_kses_post('<p><strong>期數:&nbsp;</strong>' . $order->get_meta('_ecpay_payment_number_of_periods', true) . '數</p>');
+                echo '<p><strong>期數:&nbsp;</strong>' . esc_html($order->get_meta('_ecpay_payment_number_of_periods', true)) . '數</p>';
                 break;
             case 'Wooecpay_Gateway_Atm':
-                echo wp_kses_post('<p><strong>' . __('Bank code', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . $order->get_meta('_ecpay_atm_BankCode', true) . '</p>');
-                echo wp_kses_post('<p><strong>' . __('ATM No', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . $order->get_meta('_ecpay_atm_vAccount', true) . '</p>');
-                echo wp_kses_post('<p><strong>' . __('Payment deadline', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . $order->get_meta('_ecpay_atm_ExpireDate', true) . '</p>');
+                echo '<p><strong>' . esc_html__('Bank code', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . esc_html($order->get_meta('_ecpay_atm_BankCode', true)) . '</p>';
+                echo '<p><strong>' . esc_html__('ATM No', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . esc_html($order->get_meta('_ecpay_atm_vAccount', true)) . '</p>';
+                echo '<p><strong>' . esc_html__('Payment deadline', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . esc_html($order->get_meta('_ecpay_atm_ExpireDate', true)) . '</p>';
                 break;
             case 'Wooecpay_Gateway_Cvs':
-                echo wp_kses_post('<p><strong>' . __('CVS No', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . $order->get_meta('_ecpay_cvs_PaymentNo', true) . '</p>');
-                echo wp_kses_post('<p><strong>' . __('Payment deadline', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . $order->get_meta('_ecpay_cvs_ExpireDate', true) . '</p>');
+                echo '<p><strong>' . esc_html__('CVS No', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . esc_html($order->get_meta('_ecpay_cvs_PaymentNo', true)) . '</p>';
+                echo '<p><strong>' . esc_html__('Payment deadline', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . esc_html($order->get_meta('_ecpay_cvs_ExpireDate', true)) . '</p>';
                 break;
             case 'Wooecpay_Gateway_Barcode':
-                echo wp_kses_post('<p><strong>' . __('barcode one', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . $order->get_meta('_ecpay_barcode_Barcode1', true) . '</p>');
-                echo wp_kses_post('<p><strong>' . __('barcode two', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . $order->get_meta('_ecpay_barcode_Barcode2', true) . '</p>');
-                echo wp_kses_post('<p><strong>' . __('barcode three', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . $order->get_meta('_ecpay_barcode_Barcode3', true) . '</p>');
-                echo wp_kses_post('<p><strong>' . __('Payment deadline', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . $order->get_meta('_ecpay_barcode_ExpireDate', true) . '</p>');
+                echo '<p><strong>' . esc_html__('barcode one', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . esc_html($order->get_meta('_ecpay_barcode_Barcode1', true)) . '</p>';
+                echo '<p><strong>' . esc_html__('barcode two', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . esc_html($order->get_meta('_ecpay_barcode_Barcode2', true)) . '</p>';
+                echo '<p><strong>' . esc_html__('barcode three', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . esc_html($order->get_meta('_ecpay_barcode_Barcode3', true)) . '</p>';
+                echo '<p><strong>' . esc_html__('Payment deadline', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . esc_html($order->get_meta('_ecpay_barcode_ExpireDate', true)) . '</p>';
                 break;
             case 'Wooecpay_Gateway_Twqr':
-                echo wp_kses_post('<p><strong>' . __('TWQR trade no', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . $order->get_meta('_ecpay_twqr_trad_no', true) . '</p>');
+                echo '<p><strong>' . esc_html__('TWQR trade no', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . esc_html($order->get_meta('_ecpay_twqr_trad_no', true)) . '</p>';
                 break;
             case 'Wooecpay_Gateway_Bnpl':
-
                 // 撈取 PaymentType
                 $payment_type = $order->get_meta('_ecpay_PaymentType', true);
                 if (empty($payment_type)) {
@@ -161,11 +164,12 @@ class Wooecpay_Order
 
                 if (!empty($payment_type)) {
                     $payment_type_parts = explode('_', $payment_type);
-                    echo wp_kses_post('<p><strong>' . __('BNPL Provider', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . __(strtoupper($payment_type_parts[1]), 'ecpay-ecommerce-for-woocommerce') . '</p>');
+                    $bnpl_provider      = isset($payment_type_parts[1]) ? strtoupper($payment_type_parts[1]) : '';
+                    echo '<p><strong>' . esc_html__('BNPL Provider', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . esc_html($bnpl_provider) . '</p>';
                 }
 
-                echo wp_kses_post('<p><strong>' . __('BNPL Trade No', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . $order->get_meta('_ecpay_bnpl_BNPLTradeNo', true) . '</p>');
-                echo wp_kses_post('<p><strong>' . __('BNPL Installment', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . $order->get_meta('_ecpay_bnpl_BNPLInstallment', true) . '</p>');
+                echo '<p><strong>' . esc_html__('BNPL Trade No', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . esc_html($order->get_meta('_ecpay_bnpl_BNPLTradeNo', true)) . '</p>';
+                echo '<p><strong>' . esc_html__('BNPL Installment', 'ecpay-ecommerce-for-woocommerce') . ':&nbsp;</strong>' . esc_html($order->get_meta('_ecpay_bnpl_BNPLInstallment', true)) . '</p>';
                 break;
             default:
                 break;
@@ -252,7 +256,7 @@ class Wooecpay_Order
                                 $order->save();
                             }
                         } catch (RtnException $e) {
-                            echo '(' . $e->getCode() . ')' . $e->getMessage() . PHP_EOL;
+                            echo '(' . esc_html($e->getCode()) . ')' . esc_html($e->getMessage()) . PHP_EOL;
                         }
                     }
                 }
@@ -305,63 +309,63 @@ class Wooecpay_Order
             // 顯示
             echo '<div class="logistic_button_display">';
             echo '<h3>發票資訊</h3>';
-            echo wp_kses_post('<p><strong>發票號碼:</strong>' . $wooecpay_invoice_no . '</p>');
-            echo wp_kses_post('<p><strong>開立時間:</strong>' . $wooecpay_invoice_date . '</p>');
-            echo wp_kses_post('<p><strong>隨機碼:</strong>' . $wooecpay_invoice_random_number . '</p>');
+            echo '<p><strong>發票號碼:</strong>' . esc_html($wooecpay_invoice_no) . '</p>';
+            echo '<p><strong>開立時間:</strong>' . esc_html($wooecpay_invoice_date) . '</p>';
+            echo '<p><strong>隨機碼:</strong>' . esc_html($wooecpay_invoice_random_number) . '</p>';
 
             switch ($wooecpay_invoice_issue_type) {
                 case '1':
                     $wooecpay_invoice_issue_type_dsp = '一般開立發票';
-                    echo wp_kses_post('<p><strong>開立方式:</strong>' . $wooecpay_invoice_issue_type_dsp . '</p>');
+                    echo '<p><strong>開立方式:</strong>' . esc_html($wooecpay_invoice_issue_type_dsp) . '</p>';
                     break;
 
                 case '2':
                     $wooecpay_invoice_issue_type_dsp = '延遲開立發票';
-                    echo wp_kses_post('<p><strong>開立方式:</strong>' . $wooecpay_invoice_issue_type_dsp . '</p>');
-                    echo wp_kses_post('<p><strong>交易單號:</strong>' . $wooecpay_invoice_tsr . '</p>');
+                    echo '<p><strong>開立方式:</strong>' . esc_html($wooecpay_invoice_issue_type_dsp) . '</p>';
+                    echo '<p><strong>交易單號:</strong>' . esc_html($wooecpay_invoice_tsr) . '</p>';
                     break;
                 default:
                     break;
             }
 
             if (isset($this->invoiceHelper->invoiceCarruerType[$wooecpay_invoice_carruer_type])) {
-                echo wp_kses_post('<p><strong>開立類型:</strong>' . $this->invoiceHelper->invoiceCarruerType[$wooecpay_invoice_carruer_type] . '</p>');
+                echo '<p><strong>開立類型:</strong>' . esc_html($this->invoiceHelper->invoiceCarruerType[$wooecpay_invoice_carruer_type]) . '</p>';
             }
 
             if (isset($this->invoiceHelper->invoiceType[$wooecpay_invoice_type])) {
-                echo wp_kses_post('<p><strong>發票開立:</strong>' . $this->invoiceHelper->invoiceType[$wooecpay_invoice_type] . '</p>');
+                echo '<p><strong>發票開立:</strong>' . esc_html($this->invoiceHelper->invoiceType[$wooecpay_invoice_type]) . '</p>';
             }
 
             switch ($wooecpay_invoice_type) {
                 case Wooecpay_Invoice_Helper::INVOICE_TYPE_PERSONAL:
                     if (! empty($wooecpay_invoice_carruer_num)) {
-                        echo wp_kses_post('<p><strong>載具編號:</strong>' . $wooecpay_invoice_carruer_num . '</p>');
+                        echo '<p><strong>載具編號:</strong>' . esc_html($wooecpay_invoice_carruer_num) . '</p>';
                     }
                     break;
 
                 case Wooecpay_Invoice_Helper::INVOICE_TYPE_COMPANY:
-                    echo wp_kses_post('<p><strong>公司行號:</strong>' . $wooecpay_invoice_customer_company . '</p>');
-                    echo wp_kses_post('<p><strong>統一編號:</strong>' . $wooecpay_invoice_customer_identifier . '</p>');
+                    echo '<p><strong>公司行號:</strong>' . esc_html($wooecpay_invoice_customer_company) . '</p>';
+                    echo '<p><strong>統一編號:</strong>' . esc_html($wooecpay_invoice_customer_identifier) . '</p>';
 
                     // 公司發票存入載具
                     if (isset($this->invoiceHelper->invoiceCarruerType[$wooecpay_invoice_carruer_type]) && $this->invoiceHelper->invoiceCarruerType[$wooecpay_invoice_carruer_type] == '手機條碼') {
-                        echo wp_kses_post('<p><strong>載具編號:</strong>' . $wooecpay_invoice_carruer_num . '</p>');
+                        echo '<p><strong>載具編號:</strong>' . esc_html($wooecpay_invoice_carruer_num) . '</p>';
                     }
                     break;
 
                 case Wooecpay_Invoice_Helper::INVOICE_TYPE_DONATE:
-                    echo wp_kses_post('<p><strong>愛心碼:</strong>' . $wooecpay_invoice_love_code . '</p>');
+                    echo '<p><strong>愛心碼:</strong>' . esc_html($wooecpay_invoice_love_code) . '</p>';
                     break;
             }
 
             // 開立發票按鈕顯示判斷
             if ($invoice_create_button) {
-                echo '<input class=\'button\' type=\'button\' value=\'開立發票\' onclick=\'wooecpayCreateInvoice(' . $order->get_id() . ');\'>';
+                echo '<input class="button" type="button" value="開立發票" onclick="wooecpayCreateInvoice(' . absint($order->get_id()) . ');">';
             }
 
             // 作廢發票按鈕顯示判斷
             if ($invoice_invalid_button) {
-                echo '<input class=\'button\' type=\'button\' value=\'作廢發票\' onclick=\'wooecpayInvalidInvoice(' . $order->get_id() . ');\'>';
+                echo '<input class="button" type="button" value="作廢發票" onclick="wooecpayInvalidInvoice(' . absint($order->get_id()) . ');">';
             }
 
             echo '</div>';
@@ -383,16 +387,19 @@ class Wooecpay_Order
 
     public function ecpay_validate_logistic_fields($post_id, $data)
     {
-
         if ($order = wc_get_order($post_id)) {
-
             // 取得物流方式
-            $shipping_method_id = $order->get_items('shipping');
-            $shipping_method_id = reset($shipping_method_id);
-            $shipping_method_id = $shipping_method_id->get_method_id();
+            $shipping_items = $order->get_items('shipping');
+            if (empty($shipping_items)) {
+                return;
+            }
+            $shipping_item      = reset($shipping_items);
+            $shipping_method_id = $shipping_item->get_method_id();
 
             // 驗證運送方式的縣/市欄位
-            $shipping_state = $_POST['_shipping_state'];
+            $shipping_state = isset($_POST['_shipping_state'])
+                ? sanitize_text_field(wp_unslash($_POST['_shipping_state']))
+                : '';
 
             // 宅配黑貓
             if (in_array($shipping_method_id, ['Wooecpay_Logistic_Home_Tcat', 'Wooecpay_Logistic_Home_Tcat_Outside'])) {
@@ -400,7 +407,11 @@ class Wooecpay_Order
                 $result = $this->logisticHelper->is_available_state_home_tcat($shipping_method_id, $shipping_state);
                 if (! $result) {
                     // 比對失敗，中斷執行程序不更新訂單
-                    wp_die(__('The order update failed as the selected store does not match the chosen shipping method (Outlying Island/Main Island).', 'ecpay-ecommerce-for-woocommerce'), __('Order Save Error', 'ecpay-ecommerce-for-woocommerce'), ['response' => 400]);
+                    wp_die(
+                        esc_html__('The order update failed as the selected store does not match the chosen shipping method (Outlying Island/Main Island).', 'ecpay-ecommerce-for-woocommerce'),
+                        esc_html__('Order Save Error', 'ecpay-ecommerce-for-woocommerce'),
+                        ['response' => 400]
+                    );
                 }
             }
         }
@@ -513,11 +524,11 @@ class Wooecpay_Order
                     if ($this->logisticHelper->is_ecpay_cvs_logistics($shipping_method_id)) {
                         echo '<div class="logistic_csv_info">';
                         echo '<h3>超商資訊</h3>';
-                        echo wp_kses_post('<p><strong>超商編號:</strong>' . $order->get_meta('_ecpay_logistic_cvs_store_id', true) . '</p>');
-                        echo wp_kses_post('<p><strong>超商名稱:</strong>' . $order->get_meta('_ecpay_logistic_cvs_store_name', true) . '</p>');
+                        echo '<p><strong>超商編號:</strong>' . esc_html($order->get_meta('_ecpay_logistic_cvs_store_id', true)) . '</p>';
+                        echo '<p><strong>超商名稱:</strong>' . esc_html($order->get_meta('_ecpay_logistic_cvs_store_name', true)) . '</p>';
 
                         if ('yes' === get_option('wooecpay_keep_logistic_phone', 'yes')) {
-                            echo wp_kses_post('<p><strong>收件人電話:</strong>' . $order->get_meta('wooecpay_shipping_phone', true) . '</p>');
+                            echo '<p><strong>收件人電話:</strong>' . esc_html($order->get_meta('wooecpay_shipping_phone', true)) . '</p>';
                         }
                         echo '</div>';
                     }
@@ -526,13 +537,30 @@ class Wooecpay_Order
                     echo '<h3>物流單資訊</h3>';
 
                     if (true) {
-                        echo wp_kses_post('<p><strong>廠商交易編號:</strong>' . $order->get_meta('_wooecpay_logistic_merchant_trade_no', true) . '</p>');
-                        echo wp_kses_post('<p><strong>綠界物流編號:</strong>' . $order->get_meta('_wooecpay_logistic_AllPayLogisticsID', true) . '</p>');
-                        echo wp_kses_post('<p><strong>寄貨編號:</strong>' . $order->get_meta('_wooecpay_logistic_CVSPaymentNo', true) . '</p>');
-                        echo wp_kses_post('<p><strong>托運單號:</strong>' . $order->get_meta('_wooecpay_logistic_BookingNote', true) . '</p>');
+                        echo '<p><strong>廠商交易編號:</strong>' . esc_html($order->get_meta('_wooecpay_logistic_merchant_trade_no', true)) . '</p>';
+                        echo '<p><strong>綠界物流編號:</strong>' . esc_html($order->get_meta('_wooecpay_logistic_AllPayLogisticsID', true)) . '</p>';
+                        echo '<p><strong>寄貨編號:</strong>' . esc_html($order->get_meta('_wooecpay_logistic_CVSPaymentNo', true)) . '</p>';
+                        echo '<p><strong>托運單號:</strong>' . esc_html($order->get_meta('_wooecpay_logistic_BookingNote', true)) . '</p>';
                     }
 
-                    // 產生地圖按鈕兒
+                    // 允許輸出的表單 HTML 白名單（共用給地圖與列印按鈕）
+                    $allowed_form_html = [
+                        'form'  => [
+                            'id'     => true,
+                            'name'   => true,
+                            'method' => true,
+                            'action' => true,
+                            'target' => true,
+                        ],
+                        'input' => [
+                            'type'  => true,
+                            'name'  => true,
+                            'value' => true,
+                            'id'    => true,
+                        ],
+                    ];
+
+                    // 產生地圖按鈕
                     if ($map_button) {
                         // 組合地圖FORM
                         $form_map = $this->logisticHelper->generate_ecpay_map_form($shipping_method_id, $order->get_id());
@@ -541,13 +569,13 @@ class Wooecpay_Order
                         $form_map = str_replace('<script type="text/javascript">document.getElementById("ecpay-form").submit();</script>', '', $form_map);
 
                         echo '</form>';
-                        echo $form_map;
-                        echo '<input class=\'button\' type=\'button\' onclick=\'ecpayChangeStore();\' value=\'變更門市\' />&nbsp;&nbsp;';
+                        echo wp_kses($form_map, $allowed_form_html);
+                        echo '<input class="button" type="button" onclick="ecpayChangeStore();" value="變更門市" />&nbsp;&nbsp;';
                     }
 
                     // 產生按鈕
                     if ($logistic_order_button) {
-                        echo '<input class=\'button\' type=\'button\' value=\'建立物流訂單\' onclick=\'ecpayCreateLogisticsOrder(' . $order->get_id() . ');\'>';
+                        echo '<input class="button" type="button" value="建立物流訂單" onclick="ecpayCreateLogisticsOrder(' . absint($order->get_id()) . ');">';
                     }
 
                     // 列印訂單按鈕判斷
@@ -601,13 +629,13 @@ class Wooecpay_Order
                             $form_print = str_replace('<script type="text/javascript">document.getElementById("ecpay_print").submit();</script>', '', $form_print);
 
                             echo '</form>';
-                            echo $form_print;
+                            echo wp_kses($form_print, $allowed_form_html);
 
                         } catch (RtnException $e) {
-                            echo wp_kses_post('(' . $e->getCode() . ')' . $e->getMessage()) . PHP_EOL;
+                            echo '(' . esc_html($e->getCode()) . ')' . esc_html($e->getMessage()) . PHP_EOL;
                         }
 
-                        echo '<input class=\'button\' type=\'button\' onclick=\'ecpayLogisticPrint();\' value=\'列印物流單\' />&nbsp;&nbsp;';
+                        echo '<input class="button" type="button" onclick="ecpayLogisticPrint();" value="列印物流單" />&nbsp;&nbsp;';
                     }
 
                     echo '</div>';
@@ -624,7 +652,7 @@ class Wooecpay_Order
         // 1. 驗證 Nonce (防 CSRF)
         check_ajax_referer('wooecpay_order_action_nonce', 'security');
 
-        $order_id = isset($_POST['order_id']) ? sanitize_text_field($_POST['order_id']) : '';
+        $order_id = isset($_POST['order_id']) ? absint(wp_unslash($_POST['order_id'])) : 0;
 
         if (! $order_id || ! current_user_can('edit_shop_order', $order_id)) {
             wp_send_json_error(['message' => 'Unauthorized'], 403);
@@ -633,7 +661,7 @@ class Wooecpay_Order
 
         ecpay_log('手動產生物流訂單', 'B00008', $order_id);
 
-        $this->logisticHelper->send_logistic_order_action();
+        $this->logisticHelper->send_logistic_order_action($order_id);
 
         wp_die();
     }
@@ -646,7 +674,7 @@ class Wooecpay_Order
         // 1. 驗證 Nonce
         check_ajax_referer('wooecpay_order_action_nonce', 'security');
 
-        $order_id = isset($_POST['order_id']) ? sanitize_text_field($_POST['order_id']) : '';
+        $order_id = isset($_POST['order_id']) ? absint(wp_unslash($_POST['order_id'])) : 0;
 
         if (! $order_id || ! current_user_can('edit_shop_order', $order_id)) {
             wp_send_json_error(['message' => 'Unauthorized'], 403);
@@ -681,7 +709,7 @@ class Wooecpay_Order
         // 1. 驗證 Nonce
         check_ajax_referer('wooecpay_order_action_nonce', 'security');
 
-        $order_id = isset($_POST['order_id']) ? sanitize_text_field($_POST['order_id']) : '';
+        $order_id = isset($_POST['order_id']) ? absint(wp_unslash($_POST['order_id'])) : 0;
 
         if (! $order_id || ! current_user_can('edit_shop_order', $order_id)) {
             wp_send_json_error(['message' => 'Unauthorized'], 403);
@@ -736,19 +764,19 @@ class Wooecpay_Order
 
         // 顯示提示訊息
         if ($is_duplicate_payment['code'] === 1) {
-            echo wp_kses_post('<div><p style="color: red;"><span class="dashicons dashicons-warning"></span><strong>' . __('Please confirm the order. The system has detected that there may be duplicate payments for orders. (The order has multiple ecpay payment orders or cash on delivery has been selected.)', 'ecpay-ecommerce-for-woocommerce') . '</strong></p>');
-            echo wp_kses_post('<p style="color: red;"><strong>' . __('Abnormal ecpay merchant trade no', 'ecpay-ecommerce-for-woocommerce') . ':</strong></p>');
+            echo '<div><p style="color: red;"><span class="dashicons dashicons-warning"></span><strong>' . esc_html__('Please confirm the order. The system has detected that there may be duplicate payments for orders. (The order has multiple ecpay payment orders or cash on delivery has been selected.)', 'ecpay-ecommerce-for-woocommerce') . '</strong></p>';
+            echo '<p style="color: red;"><strong>' . esc_html__('Abnormal ecpay merchant trade no', 'ecpay-ecommerce-for-woocommerce') . ':</strong></p>';
 
-            // 移除空值
-            $merchant_trade_no_list = array_filter($is_duplicate_payment['merchant_trade_no'], function ($value, $key) {
+            // 移除空值並重新索引陣列
+            $merchant_trade_no_list = array_values(array_filter($is_duplicate_payment['merchant_trade_no'], function ($value) {
                 return ! is_null($value) && $value !== '';
-            }, ARRAY_FILTER_USE_BOTH);
+            }));
 
             foreach ($merchant_trade_no_list as $merchant_trade_no) {
-                echo wp_kses_post('<p style="color: red;">- ' . $merchant_trade_no . '</p>');
+                echo '<p style="color: red;">- ' . esc_html($merchant_trade_no) . '</p>';
             }
 
-            echo '<input class=\'button\' type=\'button\' onclick=\'wooecpayDuplicatePaymentComplete(' . $order->get_id() . ', ' . json_encode($merchant_trade_no_list) . ');\' value=\'標示已處理\' /></div>';
+            echo '<input class="button" type="button" onclick=\'wooecpayDuplicatePaymentComplete(' . absint($order->get_id()) . ', ' . esc_attr(wp_json_encode($merchant_trade_no_list)) . ');\' value="標示已處理" /></div>';
         }
     }
 
@@ -761,7 +789,7 @@ class Wooecpay_Order
         // 1. 驗證 Nonce
         check_ajax_referer('wooecpay_order_action_nonce', 'security');
 
-        $order_id = isset($_POST['order_id']) ? sanitize_text_field($_POST['order_id']) : '';
+        $order_id = isset($_POST['order_id']) ? absint(wp_unslash($_POST['order_id'])) : 0;
 
         if (! $order_id || ! current_user_can('edit_shop_order', $order_id)) {
             wp_send_json_error(['message' => 'Unauthorized'], 403);
@@ -769,17 +797,25 @@ class Wooecpay_Order
         }
 
         if ($order = wc_get_order($order_id)) {
-
             $result = $this->paymentHelper->update_order_ecpay_orders_payment_status_complete($order_id);
 
             if (isset($result)) {
-                // 組合綠界金流特店交易編號
                 $merchant_trade_no_list = '';
-                foreach ($_POST['merchant_trade_no_list'] as $merchant_trade_no) {
+                $raw_list = isset($_POST['merchant_trade_no_list']) && is_array($_POST['merchant_trade_no_list'])
+                    ? array_map('sanitize_text_field', wp_unslash($_POST['merchant_trade_no_list']))
+                    : [];
+
+                foreach ($raw_list as $merchant_trade_no) {
                     $merchant_trade_no_list .= PHP_EOL . $merchant_trade_no;
                 }
 
-                $order->add_order_note(sprintf(__('Duplicate payments for ecpay orders are marked as processed.%s', 'ecpay-ecommerce-for-woocommerce'), $merchant_trade_no_list));
+                $order->add_order_note(
+                    sprintf(
+                        /* translators: %s: List of ECPay merchant trade numbers separated by newlines */
+                        __('Duplicate payments for ecpay orders are marked as processed.%s', 'ecpay-ecommerce-for-woocommerce'),
+                        $merchant_trade_no_list
+                    )
+                );
             }
         }
 

@@ -6,6 +6,10 @@ use Ecpay\Sdk\Response\VerifiedArrayResponse;
 use Helpers\Logistic\Wooecpay_Logistic_Helper;
 use Helpers\Payment\Wooecpay_Payment_Helper;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class Wooecpay_Logistic_Response {
     protected $logisticHelper;
     protected $paymentHelper;
@@ -45,20 +49,22 @@ class Wooecpay_Logistic_Response {
 
                         // 是否啟用超商離島物流
                         if (in_array('Wooecpay_Logistic_CVS_711', get_option('wooecpay_enabled_logistic_outside', []))) {
+                            $cvs_outside = isset($_POST['CVSOutSide']) ? sanitize_text_field(wp_unslash($_POST['CVSOutSide'])) : '';
 
                             // 門市檢查
-                            $is_valid = $this->logisticHelper->check_cvs_is_valid($shipping_method_id, $_POST['CVSOutSide']);
+                            $is_valid = $this->logisticHelper->check_cvs_is_valid($shipping_method_id, $cvs_outside);
                             if (!$is_valid) {
                                 $confirm_msg         = __('The selected store does not match the chosen shipping method (Outlying Island/Main Island). Please select a different store or cancel the transaction and place a new order.', 'ecpay-ecommerce-for-woocommerce');
                                 $encryption_order_id = $this->logisticHelper->encrypt_order_id($order_id);
                                 $url                 = $this->logisticHelper->get_permalink(WC()->api_request_url('wooecpay_logistic_redirect_map', true)) . 'id=' . $encryption_order_id;
+                                $checkout_url        = wc_get_page_permalink('checkout');
 
                                 // 提示訊息
                                 echo '<script>';
-                                echo '    if (confirm("' . $confirm_msg . '")) {';
-                                echo '        window.location.href = "' . $url . '"; ';
+                                echo '    if (confirm(' . wp_json_encode($confirm_msg) . ')) {';
+                                echo '        window.location.href = ' . wp_json_encode(esc_url_raw($url)) . ';';
                                 echo '    } else {';
-                                echo '        window.location.href = "' . wc_get_page_permalink('checkout') . '"; ';
+                                echo '        window.location.href = ' . wp_json_encode(esc_url_raw($checkout_url)) . ';';
                                 echo '    }';
                                 echo '</script>';
 
@@ -66,10 +72,10 @@ class Wooecpay_Logistic_Response {
                             }
                         }
 
-                        $CVSStoreID   = sanitize_text_field($_POST['CVSStoreID']);
-                        $CVSStoreName = sanitize_text_field($_POST['CVSStoreName']);
-                        $CVSAddress   = sanitize_text_field($_POST['CVSAddress']);
-                        $CVSTelephone = sanitize_text_field($_POST['CVSTelephone']);
+                        $CVSStoreID   = isset($_POST['CVSStoreID']) ? sanitize_text_field(wp_unslash($_POST['CVSStoreID'])) : '';
+                        $CVSStoreName = isset($_POST['CVSStoreName']) ? sanitize_text_field(wp_unslash($_POST['CVSStoreName'])) : '';
+                        $CVSAddress   = isset($_POST['CVSAddress']) ? sanitize_text_field(wp_unslash($_POST['CVSAddress'])) : '';
+                        $CVSTelephone = isset($_POST['CVSTelephone']) ? sanitize_text_field(wp_unslash($_POST['CVSTelephone'])) : '';
 
                         // 驗證
                         if (mb_strlen($CVSStoreName, "utf-8") > 10) {
@@ -82,7 +88,7 @@ class Wooecpay_Logistic_Response {
                             $CVSTelephone = substr($CVSTelephone, 0, 20);
                         }
                         if (strlen($CVSStoreID) > 10) {
-                            $CVSStoreID = substr($CVSTelephone, 0, 10);
+                            $CVSStoreID = substr($CVSStoreID, 0, 10);
                         }
 
                         $order->set_shipping_company('');
@@ -97,7 +103,14 @@ class Wooecpay_Logistic_Response {
                         $order->update_meta_data('_ecpay_logistic_cvs_store_address', $CVSAddress);
                         $order->update_meta_data('_ecpay_logistic_cvs_store_telephone', $CVSTelephone);
 
-                        $order->add_order_note(sprintf(__('CVS store %1$s (%2$s)', 'ecpay-ecommerce-for-woocommerce'), $CVSStoreName, $CVSStoreID));
+                        $order->add_order_note(
+                            sprintf(
+                                /* translators: 1: CVS store name, 2: CVS store ID */
+                                __('CVS store %1$s (%2$s)', 'ecpay-ecommerce-for-woocommerce'),
+                                $CVSStoreName,
+                                $CVSStoreID
+                            )
+                        );
 
                         $order->save();
                     }
@@ -126,7 +139,13 @@ class Wooecpay_Logistic_Response {
                 $order->update_meta_data('_wooecpay_payment_merchant_trade_no', $merchant_trade_no); // MerchantTradeNo
                 $order->update_meta_data('_wooecpay_query_trade_tag', 0);
 
-                $order->add_order_note(sprintf(__('Ecpay Payment Merchant Trade No %s', 'ecpay-ecommerce-for-woocommerce'), $merchant_trade_no));
+                $order->add_order_note(
+                    sprintf(
+                        /* translators: %s: ECPay merchant trade number */
+                        __('Ecpay Payment Merchant Trade No %s', 'ecpay-ecommerce-for-woocommerce'),
+                        $merchant_trade_no
+                    )
+                );
 
                 $order->save();
 
@@ -158,7 +177,8 @@ class Wooecpay_Logistic_Response {
                         'NeedExtraPaidInfo' => 'Y',
                     ];
 
-                    $input = $this->paymentHelper->add_type_info($input, $order, $_GET['has_block']);
+                    $has_block = isset($_GET['has_block']) ? sanitize_text_field(wp_unslash($_GET['has_block'])) : 'false';
+                    $input     = $this->paymentHelper->add_type_info($input, $order, $has_block);
 
                     switch (get_locale()) {
                     case 'zh_HK':
@@ -186,12 +206,13 @@ class Wooecpay_Logistic_Response {
 
                     ecpay_log('轉導 AIO 付款頁 ' . print_r($input, true), 'A00006', $order_id);
 
-                    echo $generateForm;
+                    $this->logisticHelper->output_autosubmit_form($generateForm);
                     exit;
 
                 } catch (RtnException $e) {
-                    ecpay_log('[Exception] (' . $e->getCode() . ')' . $e->getMessage(), 'B90005', $order_id ?: $_POST['MerchantTradeNo']);
-                    echo wp_kses_post('(' . $e->getCode() . ')' . $e->getMessage()) . PHP_EOL;
+                    $merchant_trade_no_log = isset($_POST['MerchantTradeNo']) ? sanitize_text_field(wp_unslash($_POST['MerchantTradeNo'])) : '';
+                    ecpay_log('[Exception] (' . $e->getCode() . ')' . $e->getMessage(), 'B90005', $order_id ?: $merchant_trade_no_log);
+                    echo '(' . esc_html($e->getCode()) . ')' . esc_html($e->getMessage()) . PHP_EOL;
                 }
                 WC()->cart->empty_cart();
             }
@@ -222,16 +243,17 @@ class Wooecpay_Logistic_Response {
 
                     // 是否啟用超商離島物流
                     if (in_array('Wooecpay_Logistic_CVS_711', get_option('wooecpay_enabled_logistic_outside', []))) {
+                        $cvs_outside = isset($_POST['CVSOutSide']) ? sanitize_text_field(wp_unslash($_POST['CVSOutSide'])) : '';
                         // 門市檢查
-                        $is_valid = $this->logisticHelper->check_cvs_is_valid($shipping_method_id, $_POST['CVSOutSide']);
+                        $is_valid = $this->logisticHelper->check_cvs_is_valid($shipping_method_id, $cvs_outside);
                     }
 
                     if ($is_valid) {
 
-                        $CVSStoreID   = sanitize_text_field($_POST['CVSStoreID']);
-                        $CVSStoreName = sanitize_text_field($_POST['CVSStoreName']);
-                        $CVSAddress   = sanitize_text_field($_POST['CVSAddress']);
-                        $CVSTelephone = sanitize_text_field($_POST['CVSTelephone']);
+                        $CVSStoreID   = isset($_POST['CVSStoreID']) ? sanitize_text_field(wp_unslash($_POST['CVSStoreID'])) : '';
+                        $CVSStoreName = isset($_POST['CVSStoreName']) ? sanitize_text_field(wp_unslash($_POST['CVSStoreName'])) : '';
+                        $CVSAddress   = isset($_POST['CVSAddress']) ? sanitize_text_field(wp_unslash($_POST['CVSAddress'])) : '';
+                        $CVSTelephone = isset($_POST['CVSTelephone']) ? sanitize_text_field(wp_unslash($_POST['CVSTelephone'])) : '';
 
                         // 驗證
                         if (mb_strlen($CVSStoreName, "utf-8") > 10) {
@@ -244,7 +266,7 @@ class Wooecpay_Logistic_Response {
                             $CVSTelephone = substr($CVSTelephone, 0, 20);
                         }
                         if (strlen($CVSStoreID) > 10) {
-                            $CVSStoreID = substr($CVSTelephone, 0, 10);
+                            $CVSStoreID = substr($CVSStoreID, 0, 10);
                         }
 
                         $order->update_meta_data('_ecpay_logistic_cvs_store_id', $CVSStoreID);
@@ -252,8 +274,15 @@ class Wooecpay_Logistic_Response {
                         $order->update_meta_data('_ecpay_logistic_cvs_store_address', $CVSAddress);
                         $order->update_meta_data('_ecpay_logistic_cvs_store_telephone', $CVSTelephone);
 
-                        $order->add_order_note(sprintf(__('Change store %1$s (%2$s)', 'ecpay-ecommerce-for-woocommerce'), $CVSStoreName, $CVSStoreID));
-
+                        $order->add_order_note(
+                            sprintf(
+                                /* translators: 1: New CVS store name, 2: New CVS store ID */
+                                __('Change store %1$s (%2$s)', 'ecpay-ecommerce-for-woocommerce'),
+                                $CVSStoreName,
+                                $CVSStoreID
+                            )
+                        );
+                        
                         $order->save();
 
                         ecpay_log('後台變更門市成功', 'B00011', $order_id);
@@ -264,15 +293,15 @@ class Wooecpay_Logistic_Response {
                         echo '<tbody>';
                         echo '<tr>';
                         echo '<td>超商店舖編號:</td>';
-                        echo wp_kses_post('<td>' . $CVSStoreID . '</td>');
+                        echo '<td>' . esc_html($CVSStoreID) . '</td>';
                         echo '</tr>';
                         echo '<tr>';
                         echo '<td>超商店舖名稱:</td>';
-                        echo wp_kses_post('<td>' . $CVSStoreName . '</td>');
+                        echo '<td>' . esc_html($CVSStoreName) . '</td>';
                         echo '</tr>';
                         echo '<tr>';
                         echo '<td>超商店舖地址:</td>';
-                        echo wp_kses_post('<td>' . $CVSAddress . '</td>');
+                        echo '<td>' . esc_html($CVSAddress) . '</td>';
                         echo '</tr>';
                         echo '</tbody>';
                         echo '</table>';
@@ -286,10 +315,26 @@ class Wooecpay_Logistic_Response {
                         $form_map = str_replace('</body></html>', '', $form_map);
                         $form_map = str_replace('<script type="text/javascript">document.getElementById("ecpay-form").submit();</script>', '', $form_map);
 
+                        $allowed_form_html = [
+                            'form'  => [
+                                'id'     => true,
+                                'name'   => true,
+                                'method' => true,
+                                'action' => true,
+                                'target' => true,
+                            ],
+                            'input' => [
+                                'type'  => true,
+                                'name'  => true,
+                                'value' => true,
+                                'id'    => true,
+                            ],
+                        ];
+
                         echo '</form>';
-                        echo $form_map;
+                        echo wp_kses($form_map, $allowed_form_html);
                         echo '<p>選擇門市地點與運送方式不符(離島/本島)，若要重選門市請點擊「變更門市」按鈕。</p>';
-                        echo '<input class=\'button\' type=\'button\' onclick=\'document.getElementById("ecpay-form").submit();\' value=\'變更門市\' />&nbsp;&nbsp;';
+                        echo '<input class="button" type="button" onclick="document.getElementById(\'ecpay-form\').submit();" value="變更門市" />&nbsp;&nbsp;';
                     }
                 }
             }
@@ -298,6 +343,8 @@ class Wooecpay_Logistic_Response {
     }
 
     public function logistic_status_response() {
+        $order_id = 0;
+        $info     = [];
         $api_logistic_info = $this->logisticHelper->get_ecpay_logistic_api_info();
 
         try {
@@ -338,7 +385,7 @@ class Wooecpay_Logistic_Response {
 
         } catch (RtnException $e) {
             ecpay_log('[Exception] ' . '(' . $e->getCode() . ')' . $e->getMessage() . print_r($info ?? $_POST, true), 'B90020', $order_id ?? ($info['MerchantTradeNo'] ?? 0));
-            echo wp_kses_post('(' . $e->getCode() . ')' . $e->getMessage()) . PHP_EOL;
+            echo '(' . esc_html($e->getCode()) . ')' . esc_html($e->getMessage()) . PHP_EOL;
         }
 
         exit;

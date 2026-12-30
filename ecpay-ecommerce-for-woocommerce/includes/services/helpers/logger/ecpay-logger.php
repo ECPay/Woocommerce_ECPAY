@@ -2,6 +2,10 @@
 
 namespace Helpers\Logger;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class Wooecpay_Logger
 {
     /**

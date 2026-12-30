@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 final class Wooecpay_Db_Process
 {
     /**
@@ -116,7 +120,7 @@ final class Wooecpay_Db_Process
 
             foreach ($column_names as $column_name) {
                 // 資料表存在，檢查欄位是否存在
-                $column_exists = $wpdb->get_var($wpdb->prepare("SHOW COLUMNS FROM `$table_name` LIKE %s", $column_name));
+                $column_exists = $wpdb->get_var($wpdb->prepare("SHOW COLUMNS FROM %i LIKE %s", $table_name, $column_name));
                 if (!$column_exists) return false;
             }
             
@@ -137,7 +141,7 @@ final class Wooecpay_Db_Process
 
         require_once(ABSPATH . '/wp-admin/includes/upgrade.php');
 
-        $isTableExists   = $wpdb->get_var("SHOW TABLES LIKE '$table_name'") === $table_name;
+        $isTableExists   = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table_name)) === $table_name;
         $charset_collate = $isTableExists ? '' : $wpdb->get_charset_collate();
 
         // 異動資料庫

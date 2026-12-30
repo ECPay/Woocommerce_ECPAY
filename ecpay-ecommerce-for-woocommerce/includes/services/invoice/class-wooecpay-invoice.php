@@ -4,6 +4,10 @@ use Ecpay\Sdk\Factories\Factory;
 use Ecpay\Sdk\Exceptions\RtnException;
 use Helpers\Invoice\Wooecpay_Invoice_Helper;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class Wooecpay_invoice {
 
     protected $my_custom_features_switch;
@@ -118,7 +122,8 @@ class Wooecpay_invoice {
      */
     public function wooecpay_check_invoice_fields()
     {
-        $this->invoiceHelper->check_invoice_fields($_POST, $this->my_custom_features_switch);
+        $post_data = wp_unslash($_POST);
+        $this->invoiceHelper->check_invoice_fields($post_data, $this->my_custom_features_switch);
     }
 
     /**
@@ -138,7 +143,7 @@ class Wooecpay_invoice {
         $result = $this->invoiceHelper->check_block_invoice_fields($data, $this->my_custom_features_switch);
 
         if ($result['code'] !== '1') {
-            throw new Exception($result['error_msg']);
+            throw new Exception(esc_html($result['error_msg']));
         }
         else {
             $this->update_invoice_meta_data($order, $data);
@@ -161,7 +166,8 @@ class Wooecpay_invoice {
 
         foreach ($invoice_keys as $key) {
             if (array_key_exists($key, $data)) {
-                $order->update_meta_data($prefix . $key, $data[$key]);
+                $value = is_string($data[$key]) ? sanitize_text_field($data[$key]) : $data[$key];
+                $order->update_meta_data($prefix . $key, $value);
             }
         }
     }

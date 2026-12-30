@@ -1,6 +1,9 @@
 <?php
-
 use Helpers\Logistic\Wooecpay_Logistic_Helper;
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
 
 class Wooecpay_Logistic {
     protected $logisticHelper;
@@ -199,7 +202,7 @@ class Wooecpay_Logistic {
 
         if ($error_message != '') {
             add_action('admin_notices', function () use ($error_message) {
-                echo '<div class="error"><p><strong>' . __('Ecpay Sipping Setting Error：', 'ecpay-ecommerce-for-woocommerce') . '</strong><br>' . $error_message . '</p></div>';
+                echo '<div class="error"><p><strong>' . esc_html__('Ecpay Sipping Setting Error：', 'ecpay-ecommerce-for-woocommerce') . '</strong><br>' . esc_html($error_message) . '</p></div>';
             });
             return get_option('wooecpay_logistic_sender_name', '');
         }
@@ -248,7 +251,7 @@ class Wooecpay_Logistic {
             if ($this->logisticHelper->is_ecpay_logistics($chosen_shipping)) {
                 // 驗證電話號碼
                 if (!preg_match('/^09\d{8}$/', $phone)) {
-                    throw new \WC_REST_Exception('ecpay_invalid_checkout_shipping_field', __('No special symbols are allowed in the phone number, it must be ten digits long and start with 09', 'ecpay-ecommerce-for-woocommerce'), 400);
+                    throw new \WC_REST_Exception('ecpay_invalid_checkout_shipping_field', esc_html__('No special symbols are allowed in the phone number, it must be ten digits long and start with 09', 'ecpay-ecommerce-for-woocommerce'), 400);
                 }
             }
         }

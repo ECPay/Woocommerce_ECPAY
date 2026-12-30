@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class Wooecpay_Logistic_Home_Post extends Wooecpay_Logistic_Base
 {
     public function __construct($instance_id = 0)
@@ -8,8 +12,12 @@ class Wooecpay_Logistic_Home_Post extends Wooecpay_Logistic_Base
         $this->instance_id          = absint($instance_id);
         $this->method_title         = __('Ecpay Home POST', 'ecpay-ecommerce-for-woocommerce');
         $this->title                = __('Ecpay Home POST', 'ecpay-ecommerce-for-woocommerce');
-        $this->method_description   = sprintf(__('※ POST shipping fee is calculated based on product weight. Please go to <a href="%s">Product Settings</a> to confirm each product\'s weight is greater than 0.', 'ecpay-ecommerce-for-woocommerce'), admin_url('edit.php?post_type=product')); // Description shown in admin
-
+        $this->method_description   = sprintf(
+            /* translators: %s: URL to WooCommerce products list page */
+            __('※ POST shipping fee is calculated based on product weight. Please go to <a href="%s">Product Settings</a> to confirm each product\'s weight is greater than 0.', 'ecpay-ecommerce-for-woocommerce'),
+            admin_url('edit.php?post_type=product')
+        ); // Description shown in admin
+        
         $this->supports = [
             'shipping-zones',
             'instance-settings',

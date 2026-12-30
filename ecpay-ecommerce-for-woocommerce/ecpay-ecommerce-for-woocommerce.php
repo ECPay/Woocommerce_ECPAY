@@ -1,12 +1,12 @@
 <?php
 /**
  * @copyright Copyright (c) 2016 Green World FinTech Service Co., Ltd. (https://www.ecpay.com.tw)
- * @version 1.1.2612081
+ * @version 1.1.2612280
  *
  * Plugin Name: ECPay Ecommerce for WooCommerce
  * Plugin URI: https://www.ecpay.com.tw
  * Description: Ecpay Plug for WooCommerce
- * Version: 1.1.2612081
+ * Version: 1.1.2612280
  * Author: ECPay Green World FinTech Service Co., Ltd.
  * Author URI: https://www.ecpay.com.tw
  * License: GPLv2
@@ -21,7 +21,7 @@
 defined('ABSPATH') or exit;
 
 // 相關常數定義
-define('WOOECPAY_VERSION', '1.1.2612081');
+define('WOOECPAY_VERSION', '1.1.2612280');
 define('REQUIREMENT_WOOCOMMERCE_VERSION', '11.3.1');
 define('WOOECPAY_PLUGIN_NAME', 'ecpay-ecommerce-for-woocommerce');
 define('WOOECPAY_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -60,18 +60,19 @@ require_once WOOECPAY_PLUGIN_DIR . 'includes/services/database/ecpay-db-process.
 register_activation_hook(__FILE__, ['Wooecpay_Db_Process', 'ecpay_db_process']);
 add_action('upgrader_process_complete', ['Wooecpay_Db_Process', 'ecpay_db_process']);
 add_action('woocommerce_loaded', ['Wooecpay_Db_Process', 'ecpay_db_process']);
-add_action('plugins_loaded', 'update_db_fields');
+add_action('plugins_loaded', 'wooecpay_update_db_fields');
 
 // Woocommerce版本判斷
 add_action('admin_notices',
     function () {
         if (! defined('WC_VERSION') || version_compare(WC_VERSION, REQUIREMENT_WOOCOMMERCE_VERSION, '<')) {
             $notice = sprintf(
+                /* translators: 1: plugin name, 2: required WooCommerce version */
                 __('<strong>%1$s</strong> is inactive. It require WooCommerce version %2$s or newer.', 'ecpay-ecommerce-for-woocommerce'),
                 __('ECPay Ecommerce for WooCommerce', 'ecpay-ecommerce-for-woocommerce'),
                 REQUIREMENT_WOOCOMMERCE_VERSION
             );
-            printf('<div class="error"><p>%s</p></div>', $notice);
+            printf('<div class="error"><p>%s</p></div>', wp_kses_post($notice));
         }
     }
 );
@@ -88,7 +89,7 @@ add_action('before_woocommerce_init',
 );
 
 // 更新 DB option
-function update_db_fields()
+function wooecpay_update_db_fields()
 {
     // 定期定額
     $dca_settings = get_option('woocommerce_Wooecpay_Gateway_Dca_settings', []);
@@ -114,7 +115,6 @@ function update_db_fields()
     if ($logistic_outside == '') {
         update_option('wooecpay_enabled_logistic_outside', []);
     }
-
 }
 
 // 載入 log 功能
@@ -130,22 +130,22 @@ function ecpay_log_replace_symbol($type, $data)
     return $logger->replace_symbol($type, $data);
 }
 
-$plugin_main  = new Wooecpay_Setting();
-$plugin_order = new Wooecpay_Order();
+$wooecpay_plugin_main  = new Wooecpay_Setting();
+$wooecpay_plugin_order = new Wooecpay_Order();
 
 if ('yes' === get_option('wooecpay_enabled_payment', 'no')) {
     require plugin_dir_path(__FILE__) . 'includes/services/payment/class-wooecpay-gateway.php';
-    $plugin_payment = new Wooecpay_Gateway();
+    $wooecpay_plugin_payment = new Wooecpay_Gateway();
 }
 
 if ('yes' === get_option('wooecpay_enabled_logistic', 'no')) {
     require plugin_dir_path(__FILE__) . 'includes/services/logistic/class-wooecpay-logistic.php';
-    $plugin_logistic = new Wooecpay_Logistic();
+    $wooecpay_plugin_logistic = new Wooecpay_Logistic();
 }
 
 if ('yes' === get_option('wooecpay_enabled_invoice', 'no')) {
     // WoocommerceBlock 發票前端
     require_once plugin_dir_path(__FILE__) . 'includes/services/invoice/checkout-blocks-initialize.php';
     require plugin_dir_path(__FILE__) . 'includes/services/invoice/class-wooecpay-invoice.php';
-    $plugin_invoice = new Wooecpay_invoice();
+    $wooecpay_plugin_invoice = new Wooecpay_invoice();
 }

@@ -5,6 +5,10 @@ use Ecpay\Sdk\Factories\Factory;
 use Helpers\Logistic\Wooecpay_Logistic_Helper;
 use Helpers\Payment\Wooecpay_Payment_Helper;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class Wooecpay_Gateway_Base extends WC_Payment_Gateway {
     protected $logisticHelper;
     protected $paymentHelper;
@@ -75,11 +79,11 @@ class Wooecpay_Gateway_Base extends WC_Payment_Gateway {
 
                     ecpay_log('轉導電子地圖 ' . print_r($input, true), 'A00003', $order_id);
 
-                    echo $form_map;
+                    $this->logisticHelper->output_autosubmit_form($form_map);
 
                 } catch (RtnException $e) {
                     ecpay_log('[Exception] (' . $e->getCode() . ')' . $e->getMessage(), 'A90003', $order_id);
-                    echo wp_kses_post('(' . $e->getCode() . ')' . $e->getMessage()) . PHP_EOL;
+                    echo '(' . esc_html($e->getCode()) . ')' . esc_html($e->getMessage()) . PHP_EOL;
                 }
 
             } else {
@@ -106,7 +110,13 @@ class Wooecpay_Gateway_Base extends WC_Payment_Gateway {
 
                 // 防止 hook 重複執行導致訂單歷程重複寫入
                 if (!get_transient('wooecpay_receipt_page_executed_' . $order_id)) {
-                    $order->add_order_note(sprintf(__('Ecpay Payment Merchant Trade No %s', 'ecpay-ecommerce-for-woocommerce'), $merchant_trade_no));
+                    $order->add_order_note(
+                        sprintf(
+                            /* translators: %s: ECPay merchant trade number */
+                            __('Ecpay Payment Merchant Trade No %s', 'ecpay-ecommerce-for-woocommerce'),
+                            $merchant_trade_no
+                        )
+                    );
                     set_transient('wooecpay_receipt_page_executed_' . $order_id, true, 3600);
                 }
                 else delete_transient('wooecpay_receipt_page_executed_' . $order_id);
@@ -169,11 +179,11 @@ class Wooecpay_Gateway_Base extends WC_Payment_Gateway {
 
                     $generateForm = $autoSubmitFormService->generate($input, $api_payment_info['action']);
 
-                    echo $generateForm;
+                    $this->logisticHelper->output_autosubmit_form($generateForm);
 
                 } catch (RtnException $e) {
                     ecpay_log('[Exception] (' . $e->getCode() . ')' . $e->getMessage(), 'A90004', $order_id);
-                    echo wp_kses_post('(' . $e->getCode() . ')' . $e->getMessage()) . PHP_EOL;
+                    echo '(' . esc_html($e->getCode()) . ')' . esc_html($e->getMessage()) . PHP_EOL;
                 }
 
                 WC()->cart->empty_cart();
@@ -183,7 +193,8 @@ class Wooecpay_Gateway_Base extends WC_Payment_Gateway {
     }
 
     public function redirect_map() {
-        $id       = str_replace(' ', '+', $_GET['id']);
+        $raw_id   = isset($_GET['id']) ? sanitize_text_field(wp_unslash($_GET['id'])) : '';
+        $id       = str_replace(' ', '+', $raw_id);
         $order_id = $this->logisticHelper->decrypt_order_id($id);
 
         if (wc_get_order($order_id)) {

@@ -1,4 +1,7 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
 
 class Wooecpay_Gateway_Dca extends Wooecpay_Gateway_Base
 {
@@ -106,7 +109,15 @@ class Wooecpay_Gateway_Dca extends Wooecpay_Gateway_Base
                 'ecpay_dca_options'  => get_option('woocommerce_ecpay_dca', []),
                 'cart_total' => $total
             );
-            echo $this->show_ecpay_dca_payment_fields($data);
+            $allowed_html = [
+                'select' => ['id' => true, 'name' => true],
+                'option' => ['value' => true],
+                'div'    => ['id' => true],
+                'hr'     => ['style' => true],
+                'p'      => ['style' => true],
+                'strong' => [],
+            ];
+            echo wp_kses($this->show_ecpay_dca_payment_fields($data), $allowed_html);
         }
     }
 
@@ -114,7 +125,7 @@ class Wooecpay_Gateway_Dca extends Wooecpay_Gateway_Base
      * 前台 - 結帳定期定額付款選項 (舊版)
      *
      * @param  array $data
-     * @return void
+     * @return string
      */
     public function show_ecpay_dca_payment_fields($data)
     {
@@ -135,7 +146,8 @@ class Wooecpay_Gateway_Dca extends Wooecpay_Gateway_Base
         if (count($ecpay_dca_options) > 0) {
             foreach ($ecpay_dca_options as $dca_option) {
                 $option = sprintf(
-                    __('NT$ %d / %s %s, up to a maximun of %s', 'ecpay-ecommerce-for-woocommerce'),
+                    /* translators: 1: Cart total amount, 2: Billing frequency, 3: Period unit (year/month/day), 4: Maximum number of executions */
+                    __('NT$ %1$d / %2$s %3$s, up to a maximun of %4$s', 'ecpay-ecommerce-for-woocommerce'),
                     $cart_total,
                     $dca_option['frequency'],
                     $periodTypeMethod[$dca_option['periodType']],
@@ -176,7 +188,7 @@ class Wooecpay_Gateway_Dca extends Wooecpay_Gateway_Base
     /**
      * 後台 - 載入定期定額JS後產生後台設定表格 (舊版)
      *
-     * @return void
+     * @return string
      */
     public function generate_ecpay_dca_html()
     {
@@ -186,7 +198,7 @@ class Wooecpay_Gateway_Dca extends Wooecpay_Gateway_Base
         $data = array(
             'ecpay_dca_options' => $this->ecpay_dca_options
         );
-        echo $this->show_ecpay_dca_table($data);
+        $this->show_ecpay_dca_table($data);
 
         return ob_get_clean();
     }
@@ -221,15 +233,15 @@ class Wooecpay_Gateway_Dca extends Wooecpay_Gateway_Base
         ?>
         <!-- Html -->
         <tr valign="top">
-            <th scope="row" class="titledesc"><?php echo __('ECPay Paid Automatically Details', 'ecpay-ecommerce-for-woocommerce'); ?></th>
+            <th scope="row" class="titledesc"><?php esc_html_e('ECPay Paid Automatically Details', 'ecpay-ecommerce-for-woocommerce'); ?></th>
             <td class="forminp" id="ecpay_dca">
                 <table class="widefat wc_input_table sortable" cellspacing="0" style="width: 600px;">
                     <thead>
                         <tr>
                             <th class="sort">&nbsp;</th>
-                            <th><?php echo __('Peroid Type', 'ecpay-ecommerce-for-woocommerce'); ?></th>
-                            <th><?php echo __('Frequency', 'ecpay-ecommerce-for-woocommerce'); ?></th>
-                            <th><?php echo __('Execute Times', 'ecpay-ecommerce-for-woocommerce'); ?></th>
+                            <th><?php esc_html_e('Peroid Type', 'ecpay-ecommerce-for-woocommerce'); ?></th>
+                            <th><?php esc_html_e('Frequency', 'ecpay-ecommerce-for-woocommerce'); ?></th>
+                            <th><?php esc_html_e('Execute Times', 'ecpay-ecommerce-for-woocommerce'); ?></th>
                         </tr>
                     </thead>
                     <tbody class="accounts">
@@ -261,9 +273,9 @@ class Wooecpay_Gateway_Dca extends Wooecpay_Gateway_Base
                                     $i++;
                                     echo '<tr class="account">
                                         <td class="sort"></td>
-                                        <td><input type="text" class="fieldPeriodType" value="' . esc_attr($option['periodType']) . '" name="periodType[' . $i . ']" maxlength="1" required /></td>
-                                        <td><input type="number" class="fieldFrequency" value="' . esc_attr($option['frequency']) . '" name="frequency[' . $i . ']"  min="1" max="365" required /></td>
-                                        <td><input type="number" class="fieldExecTimes" value="' . esc_attr($option['execTimes']) . '" name="execTimes[' . $i . ']"  min="2" max="999" required /></td>
+                                        <td><input type="text" class="fieldPeriodType" value="' . esc_attr($option['periodType']) . '" name="periodType[' . absint($i) . ']" maxlength="1" required /></td>
+                                        <td><input type="number" class="fieldFrequency" value="' . esc_attr($option['frequency']) . '" name="frequency[' . absint($i) . ']"  min="1" max="365" required /></td>
+                                        <td><input type="number" class="fieldExecTimes" value="' . esc_attr($option['execTimes']) . '" name="execTimes[' . absint($i) . ']"  min="2" max="999" required /></td>
                                     </tr>';
                                 }
                             }
@@ -272,15 +284,15 @@ class Wooecpay_Gateway_Dca extends Wooecpay_Gateway_Base
                     <tfoot>
                         <tr>
                             <th colspan="4">
-                                <a href="#" class="add button"><?php echo __('add', 'ecpay-ecommerce-for-woocommerce'); ?></a>
-                                <a href="#" class="remove_rows button"><?php echo __('remove', 'ecpay-ecommerce-for-woocommerce'); ?></a>
+                                <a href="#" class="add button"><?php esc_html_e('add', 'ecpay-ecommerce-for-woocommerce'); ?></a>
+                                <a href="#" class="remove_rows button"><?php esc_html_e('remove', 'ecpay-ecommerce-for-woocommerce'); ?></a>
                             </th>
                         </tr>
                     </tfoot>
                 </table>
-                <p class="description"><?php echo __('Don\'t forget to save modify', 'ecpay-ecommerce-for-woocommerce'); ?></p>
+                <p class="description"><?php esc_html_e('Don\'t forget to save modify', 'ecpay-ecommerce-for-woocommerce'); ?></p>
                 <p id="fieldsNotification" style="display: none;">
-                    <?php echo __('ECPay paid automatically details has been repeatedly, please confirm again', 'ecpay-ecommerce-for-woocommerce'); ?>
+                    <?php esc_html_e('ECPay paid automatically details has been repeatedly, please confirm again', 'ecpay-ecommerce-for-woocommerce'); ?>
                 </p>
             </td>
         </tr>
@@ -296,11 +308,14 @@ class Wooecpay_Gateway_Dca extends Wooecpay_Gateway_Base
     {
         $ecpayDcaOptions = array();
 
-        if (isset( $_POST['periodType'])) {
-
-            $periodTypes = array_map('wc_clean', $_POST['periodType']);
-            $frequencys  = array_map('wc_clean', $_POST['frequency']);
-            $execTimes   = array_map('wc_clean', $_POST['execTimes']);
+        if (isset($_POST['periodType']) && is_array($_POST['periodType'])) {
+            $periodTypes = array_map('sanitize_text_field', wp_unslash($_POST['periodType']));
+            $frequencys  = isset($_POST['frequency']) && is_array($_POST['frequency'])
+                ? array_map('sanitize_text_field', wp_unslash($_POST['frequency']))
+                : [];
+            $execTimes   = isset($_POST['execTimes']) && is_array($_POST['execTimes'])
+                ? array_map('sanitize_text_field', wp_unslash($_POST['execTimes']))
+                : [];
 
             foreach ($periodTypes as $i => $name) {
                 if (!isset($periodTypes[$i])) {
@@ -308,9 +323,9 @@ class Wooecpay_Gateway_Dca extends Wooecpay_Gateway_Base
                 }
 
                 $ecpayDcaOptions[] = array(
-                    'periodType' => sanitize_text_field($periodTypes[$i]),
-                    'frequency'  => sanitize_text_field($frequencys[$i]),
-                    'execTimes'  => sanitize_text_field($execTimes[$i]),
+                    'periodType' => $periodTypes[$i],
+                    'frequency'  => isset($frequencys[$i]) ? $frequencys[$i] : '',
+                    'execTimes'  => isset($execTimes[$i]) ? $execTimes[$i] : '',
                 );
             }
 
@@ -320,32 +335,41 @@ class Wooecpay_Gateway_Dca extends Wooecpay_Gateway_Base
 
     public function validate_dca_fields() {
         $errorMsg = "";
-        switch ($_POST['woocommerce_Wooecpay_Gateway_Dca_dca_periodType']) {
+        $period_type = isset($_POST['woocommerce_Wooecpay_Gateway_Dca_dca_periodType'])
+            ? sanitize_text_field(wp_unslash($_POST['woocommerce_Wooecpay_Gateway_Dca_dca_periodType']))
+            : '';
+        $frequency = isset($_POST['woocommerce_Wooecpay_Gateway_Dca_dca_frequency'])
+            ? (int) sanitize_text_field(wp_unslash($_POST['woocommerce_Wooecpay_Gateway_Dca_dca_frequency']))
+            : 0;
+        $exec_times = isset($_POST['woocommerce_Wooecpay_Gateway_Dca_dca_execTimes'])
+            ? (int) sanitize_text_field(wp_unslash($_POST['woocommerce_Wooecpay_Gateway_Dca_dca_execTimes']))
+            : 0;
+
+        switch ($period_type) {
             case 'Y':
-                if ($_POST['woocommerce_Wooecpay_Gateway_Dca_dca_frequency'] != '1') {
+                if ($frequency !== 1) {
                     $errorMsg .= __('When the periodType field is set to year, the execution frequency field can only be set to 1.', 'ecpay-ecommerce-for-woocommerce');
                 }
-                if ($_POST['woocommerce_Wooecpay_Gateway_Dca_dca_execTimes'] < '1' || $_POST['woocommerce_Wooecpay_Gateway_Dca_dca_execTimes'] > '9') {
+                if ($exec_times < 1 || $exec_times > 9) {
                     $errorMsg .= __('When the periodType field is set to year, The execTimes field can only be between 1 and 9.', 'ecpay-ecommerce-for-woocommerce');
                 }
                 break;
             case 'M':
-                if ($_POST['woocommerce_Wooecpay_Gateway_Dca_dca_frequency'] < '1' || $_POST['woocommerce_Wooecpay_Gateway_Dca_dca_frequency'] > '12') {
+                if ($frequency < 1 || $frequency > 12) {
                     $errorMsg .= __('When the periodType field is set to month, The frequency field can only be between 1 and 12.', 'ecpay-ecommerce-for-woocommerce');
                 }
-                if ($_POST['woocommerce_Wooecpay_Gateway_Dca_dca_execTimes'] < '1' || $_POST['woocommerce_Wooecpay_Gateway_Dca_dca_execTimes'] > '99') {
+                if ($exec_times < 1 || $exec_times > 99) {
                     $errorMsg .= __('When the periodType field is set to month, The execTimes field can only be between 1 and 99.', 'ecpay-ecommerce-for-woocommerce');
                 }
                 break;
             case 'D':
-                if ($_POST['woocommerce_Wooecpay_Gateway_Dca_dca_frequency'] < '1' || $_POST['woocommerce_Wooecpay_Gateway_Dca_dca_frequency'] > '365') {
+                if ($frequency < 1 || $frequency > 365) {
                     $errorMsg .= __('When the periodType field is set to day, The frequency field can only be between 1 and 365.', 'ecpay-ecommerce-for-woocommerce');
                 }
-                if ($_POST['woocommerce_Wooecpay_Gateway_Dca_dca_execTimes'] < '1' || $_POST['woocommerce_Wooecpay_Gateway_Dca_dca_execTimes'] > '999') {
+                if ($exec_times < 1 || $exec_times > 999) {
                     $errorMsg .= __('When the periodType field is set to day, The execTimes field can only be between 1 and 999.', 'ecpay-ecommerce-for-woocommerce');
                 }
                 break;
-                        
         }
 
         if ($errorMsg != "") {
@@ -359,8 +383,7 @@ class Wooecpay_Gateway_Dca extends Wooecpay_Gateway_Base
     /**
      * 整理定期定額參數成 Array
      *
-     * @param  array $data
-     * @return void
+     * @return array
      */
     public function get_ecpay_dca_payment()
     {
@@ -378,7 +401,6 @@ class Wooecpay_Gateway_Dca extends Wooecpay_Gateway_Base
     public function process_payment($order_id)
     {
         $order = wc_get_order($order_id);
-        
 
         if (!isset($_POST['ecpay_dca_payment'])) {
             
@@ -397,6 +419,7 @@ class Wooecpay_Gateway_Dca extends Wooecpay_Gateway_Base
             }
         }
         else {
+            $ecpay_dca_payment = sanitize_text_field(wp_unslash($_POST['ecpay_dca_payment']));
 
             // 整理定期定額參數
             $dcaSettingsTmp = [];
@@ -406,7 +429,7 @@ class Wooecpay_Gateway_Dca extends Wooecpay_Gateway_Base
             }
 
             // 驗證定期定額參數是否為後台啟用的項目
-            if (!in_array($_POST['ecpay_dca_payment'], $dcaSettingsTmp)) {
+            if (!in_array($ecpay_dca_payment, $dcaSettingsTmp, true)) {
                 wc_add_notice(__('Invalid DCA option. Please choose a different one.', 'ecpay-ecommerce-for-woocommerce'), 'error');
                 return [
                     'result' => 'failure',
@@ -414,7 +437,7 @@ class Wooecpay_Gateway_Dca extends Wooecpay_Gateway_Base
             }
 
             // 舊版傳統結帳
-            $order->update_meta_data('_ecpay_payment_dca', $_POST['ecpay_dca_payment']);
+            $order->update_meta_data('_ecpay_payment_dca', $ecpay_dca_payment);
         }
         
         $order->add_order_note(__('Pay via ECPay DCA', 'ecpay-ecommerce-for-woocommerce'));

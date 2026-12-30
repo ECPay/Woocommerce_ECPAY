@@ -47,7 +47,8 @@ class HtmlService implements HtmlInterface
     {
         $formTarget = $this->escapeHtml($target);
         $formAction = $this->escapeHtml($action);
-        $form = '<form id="' . $id . '" method="POST" target="' . $formTarget . '" action="' . $formAction . '">';
+        $formId = $this->escapeHtml($id);
+        $form = '<form id="' . $formId . '" method="POST" target="' . $formTarget . '" action="' . $formAction . '">';
         foreach ($input as $name => $value) {
             $inputName = $this->escapeHtml($name);
             $inputValue = $this->escapeHtml($value);

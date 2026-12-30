@@ -1,4 +1,9 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 return [
     [
         'title' => __('Gateway settings', 'ecpay-ecommerce-for-woocommerce'),

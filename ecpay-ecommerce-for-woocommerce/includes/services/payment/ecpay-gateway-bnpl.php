@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class Wooecpay_Gateway_Bnpl extends Wooecpay_Gateway_Base
 {
     protected $payment_type;
@@ -31,11 +35,17 @@ class Wooecpay_Gateway_Bnpl extends Wooecpay_Gateway_Base
     public function process_admin_options()
     {
         // 最小值判斷
-        $_POST['woocommerce_' . $this->id . '_min_amount'] = (int) $_POST['woocommerce_' . $this->id . '_min_amount'];
+        $_POST['woocommerce_' . $this->id . '_min_amount'] = (int) (isset($_POST['woocommerce_' . $this->id . '_min_amount']) ? sanitize_text_field(wp_unslash($_POST['woocommerce_' . $this->id . '_min_amount'])) : null);
 
         if ($_POST['woocommerce_' . $this->id . '_min_amount'] < 0) {
             $_POST['woocommerce_' . $this->id . '_min_amount'] = 0;
-            WC_Admin_Settings::add_error(sprintf(__('%s minimum amount out of range. Set as default value.', 'ecpay-ecommerce-for-woocommerce'), $this->method_title));
+            WC_Admin_Settings::add_error(
+                sprintf(
+                    /* translators: %s: Payment gateway method title */
+                    __('%s minimum amount out of range. Set as default value.', 'ecpay-ecommerce-for-woocommerce'),
+                    $this->method_title
+                )
+            );
         }
 
         parent::process_admin_options();

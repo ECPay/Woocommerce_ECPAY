@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class Wooecpay_Gateway_Cvs extends Wooecpay_Gateway_Base
 {
     protected $payment_type;
@@ -31,24 +35,35 @@ class Wooecpay_Gateway_Cvs extends Wooecpay_Gateway_Base
 
     public function process_admin_options()
     {
-        $_POST['woocommerce_Wooecpay_Gateway_Cvs_expire_date'] = (int) $_POST['woocommerce_Wooecpay_Gateway_Cvs_expire_date'];
+        $_POST['woocommerce_Wooecpay_Gateway_Cvs_expire_date'] = (int) (isset($_POST['woocommerce_Wooecpay_Gateway_Cvs_expire_date']) ? sanitize_text_field(wp_unslash($_POST['woocommerce_Wooecpay_Gateway_Cvs_expire_date'])) : null);
         if ($_POST['woocommerce_Wooecpay_Gateway_Cvs_expire_date'] < 1 || $_POST['woocommerce_Wooecpay_Gateway_Cvs_expire_date'] > 43200) {
             
             $_POST['woocommerce_Wooecpay_Gateway_Cvs_expire_date'] = 10080;
             WC_Admin_Settings::add_error(__('CVS payment deadline out of range. Set as default value.', 'ecpay-ecommerce-for-woocommerce'));
         }
 
-        $_POST['woocommerce_Wooecpay_Gateway_Cvs_min_amount'] = (int) $_POST['woocommerce_Wooecpay_Gateway_Cvs_min_amount'];
+        $_POST['woocommerce_Wooecpay_Gateway_Cvs_min_amount'] = (int) (isset($_POST['woocommerce_Wooecpay_Gateway_Cvs_min_amount']) ? sanitize_text_field(wp_unslash($_POST['woocommerce_Wooecpay_Gateway_Cvs_min_amount'])) : null);
         if ($_POST['woocommerce_Wooecpay_Gateway_Cvs_min_amount'] > 0 && $_POST['woocommerce_Wooecpay_Gateway_Cvs_min_amount'] < 30) {
-            
             $_POST['woocommerce_Wooecpay_Gateway_Cvs_min_amount'] = 0;
-            WC_Admin_Settings::add_error(sprintf(__('%s minimum amount out of range. Set as default value.', 'ecpay-ecommerce-for-woocommerce'), $this->method_title));
+            WC_Admin_Settings::add_error(
+                sprintf(
+                    /* translators: %s: Payment gateway method title */
+                    __('%s minimum amount out of range. Set as default value.', 'ecpay-ecommerce-for-woocommerce'),
+                    $this->method_title
+                )
+            );
         }
 
-        $_POST['woocommerce_Wooecpay_Gateway_Cvs_max_amount'] = (int) $_POST['woocommerce_Wooecpay_Gateway_Cvs_max_amount'];
+        $_POST['woocommerce_Wooecpay_Gateway_Cvs_max_amount'] = (int) (isset($_POST['woocommerce_Wooecpay_Gateway_Cvs_max_amount']) ? sanitize_text_field(wp_unslash($_POST['woocommerce_Wooecpay_Gateway_Cvs_max_amount'])) : null);
         if ($_POST['woocommerce_Wooecpay_Gateway_Cvs_max_amount'] > 6000) {
-
-            WC_Admin_Settings::add_message(sprintf(__('%1$s maximum amount more then normal maximum (%2$d).', 'ecpay-ecommerce-for-woocommerce'), $this->method_title, 6000));
+            WC_Admin_Settings::add_message(
+                sprintf(
+                    /* translators: 1: Payment gateway method title, 2: Normal maximum amount */
+                    __('%1$s maximum amount more then normal maximum (%2$d).', 'ecpay-ecommerce-for-woocommerce'),
+                    $this->method_title,
+                    6000
+                )
+            );
         }
 
         parent::process_admin_options();

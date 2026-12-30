@@ -6,7 +6,11 @@ use Ecpay\Sdk\Response\VerifiedArrayResponse;
 use Helpers\Logistic\Wooecpay_Logistic_Helper;
 use Helpers\Payment\Wooecpay_Payment_Helper;
 
-#[AllowDynamicProoerties]
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+#[AllowDynamicProperties]
 class Wooecpay_Gateway_Response
 {
     protected $logisticHelper;
@@ -17,7 +21,6 @@ class Wooecpay_Gateway_Response
         add_action('woocommerce_api_wooecpay_payment_callback', [$this, 'check_callback']);
 
         // 舊版程式相容性調整
-
         add_action('woocommerce_api_wc_gateway_ecpay', [$this, 'check_callback_for_compatibility']);     //WC_Gateway_Ecpay
         add_action('woocommerce_api_wc_gateway_ecpay_dca', [$this, 'check_callback_for_compatibility']); //WC_Gateway_Ecpay_DCA
 
@@ -30,6 +33,7 @@ class Wooecpay_Gateway_Response
     public function check_callback()
     {
         $api_info = $this->paymentHelper->get_ecpay_payment_api_info();
+        $order_id = 0;
 
         try {
             $factory = new Factory([
@@ -96,7 +100,7 @@ class Wooecpay_Gateway_Response
 
                             } else {
                                 // 定期定額付款回傳
-                                if ($info['PeriodType'] == 'Y' || $info['PeriodType'] == 'M' || $info['PeriodType'] == 'D') {
+                                if (isset($info['PeriodType']) && ($info['PeriodType'] == 'Y' || $info['PeriodType'] == 'M' || $info['PeriodType'] == 'D')) {
 
                                     // 確認訂單狀態存在
                                     $is_exist = $this->paymentHelper->is_ecpay_orders_payment_status_exist($order_id, $info['MerchantTradeNo']);
@@ -236,8 +240,9 @@ class Wooecpay_Gateway_Response
             }
 
         } catch (RtnException $e) {
-            ecpay_log('[Exception] (' . $e->getCode() . ')' . $e->getMessage(), 'A90007', $order_id ?: $_POST['MerchantTradeNo']);
-            echo wp_kses_post('(' . $e->getCode() . ')' . $e->getMessage()) . PHP_EOL;
+            $merchant_trade_no_log = isset($_POST['MerchantTradeNo']) ? sanitize_text_field(wp_unslash($_POST['MerchantTradeNo'])) : '';
+            ecpay_log('[Exception] (' . $e->getCode() . ')' . $e->getMessage(), 'A90007', $order_id ?: $merchant_trade_no_log);
+            echo '(' . esc_html($e->getCode()) . ')' . esc_html($e->getMessage()) . PHP_EOL;
         }
     }
 
@@ -338,6 +343,7 @@ class Wooecpay_Gateway_Response
     {
 
         $api_info = $this->paymentHelper->get_ecpay_payment_api_info();
+        $order_id = 0;
 
         try {
             $factory = new Factory([
@@ -401,7 +407,7 @@ class Wooecpay_Gateway_Response
 
                             } else {
                                 // 定期定額付款回傳(非第一次)
-                                if ($info['PeriodType'] == 'Y' || $info['PeriodType'] == 'M' || $info['PeriodType'] == 'D') {
+                                if (isset($info['PeriodType']) && ($info['PeriodType'] == 'Y' || $info['PeriodType'] == 'M' || $info['PeriodType'] == 'D')) {
 
                                     // 確認定期定額訂單最後交易成功次數
                                     if ($maxSuccessTimes == 0 && $info['TotalSuccessTimes'] == 1) {
@@ -532,8 +538,9 @@ class Wooecpay_Gateway_Response
             }
 
         } catch (RtnException $e) {
-            ecpay_log('[Exception] (' . $e->getCode() . ')' . $e->getMessage(), 'A90088', $order_id ?: $_POST['MerchantTradeNo']);
-            echo wp_kses_post('(' . $e->getCode() . ')' . $e->getMessage()) . PHP_EOL;
+            $merchant_trade_no_log = isset($_POST['MerchantTradeNo']) ? sanitize_text_field(wp_unslash($_POST['MerchantTradeNo'])) : '';
+            ecpay_log('[Exception] (' . $e->getCode() . ')' . $e->getMessage(), 'A90088', $order_id ?: $merchant_trade_no_log);
+            echo '(' . esc_html($e->getCode()) . ')' . esc_html($e->getMessage()) . PHP_EOL;
         }
     }
 }

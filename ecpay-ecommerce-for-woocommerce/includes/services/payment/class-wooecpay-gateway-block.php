@@ -2,6 +2,10 @@
 
 use Automattic\WooCommerce\Blocks\Payments\Integrations\AbstractPaymentMethodType;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class Wooecpay_Gateway_Block extends AbstractPaymentMethodType {
 
     protected $gateway;

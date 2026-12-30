@@ -1,9 +1,14 @@
 <?php
+
 namespace Helpers\Payment;
 
 use Ecpay\Sdk\Exceptions\RtnException;
 use Ecpay\Sdk\Factories\Factory;
 use Ecpay\Sdk\Services\AesService;
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
 
 class Wooecpay_Payment_Helper
 {
@@ -163,7 +168,13 @@ class Wooecpay_Payment_Helper
 
                             // 防止 hook 重複執行導致訂單歷程重複寫入
                             if (!get_transient('wooecpay_payment_installment_' . $order->get_id())) {
-                                $order->add_order_note(sprintf(__('Credit installment to %d', 'ecpay-ecommerce-for-woocommerce'), $number_of_periods));
+                                $order->add_order_note(
+                                    sprintf(
+                                        /* translators: %d: Number of credit card installment periods */
+                                        __('Credit installment to %d', 'ecpay-ecommerce-for-woocommerce'),
+                                        $number_of_periods
+                                    )
+                                );
                                 $order->save();
                                 set_transient('wooecpay_payment_installment_' . $order->get_id(), true, 3600);
                             }
@@ -318,7 +329,9 @@ class Wooecpay_Payment_Helper
 
         $is_exist        = false;
         $table_name      = $wpdb->prefix . 'ecpay_orders_payment_status';
-        $isTableExists   = $wpdb->get_var( "SHOW TABLES LIKE '$table_name'" ) === $table_name;
+        $isTableExists   = $wpdb->get_var(
+            $wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table_name))
+        ) === $table_name;
 
         // Table 存在才能新增資料
         if ($isTableExists) {
@@ -364,9 +377,10 @@ class Wooecpay_Payment_Helper
         $results = $wpdb->get_results(
             $wpdb->prepare(
                 "SELECT merchant_trade_no
-                FROM $table_name
+                FROM %i
                 WHERE order_id = %d AND payment_status = 1 AND is_completed_duplicate = 0
                 ORDER BY id DESC",
+                $table_name,
                 $order_id
             )
         );
@@ -395,8 +409,9 @@ class Wooecpay_Payment_Helper
         $count = (int) $wpdb->get_var(
             $wpdb->prepare(
                 "SELECT COUNT(merchant_trade_no)
-                FROM $table_name
+                FROM %i
                 WHERE order_id = %d AND payment_method = %s",
+                $table_name,
                 $order_id,
                 'cod'
             )
@@ -419,8 +434,9 @@ class Wooecpay_Payment_Helper
         $count = (int) $wpdb->get_var(
             $wpdb->prepare(
                 "SELECT COUNT(merchant_trade_no)
-                FROM $table_name
+                FROM %i
                 WHERE order_id = %d AND merchant_trade_no = %s",
+                $table_name,
                 $order_id, $merchant_trade_no
             )
         );
@@ -442,9 +458,10 @@ class Wooecpay_Payment_Helper
         $results = $wpdb->get_results(
             $wpdb->prepare(
                 "SELECT payment_status
-                FROM $table_name
+                FROM %i
                 WHERE order_id = %d AND merchant_trade_no = %s
                 LIMIT 1",
+                $table_name,
                 $order_id, $merchant_trade_no
             )
         );
@@ -468,9 +485,10 @@ class Wooecpay_Payment_Helper
 
         $result = $wpdb->get_results(
             $wpdb->prepare(
-                "UPDATE $table_name
+                "UPDATE %i
                 SET is_completed_duplicate = 1, updated_at = CURRENT_TIMESTAMP
                 WHERE order_id = %d AND is_completed_duplicate = 0",
+                $table_name,
                 $order_id
             )
         );
@@ -491,8 +509,8 @@ class Wooecpay_Payment_Helper
 
         // 模擬付款不更新付款狀態
         if (isset($info['SimulatePaid']) && $info['SimulatePaid'] == 0) {
-            $sql = $wpdb->prepare(
-                "UPDATE $table_name
+            $wpdb->query($wpdb->prepare(
+                "UPDATE %i
                 SET
                 payment_status = %d,
                 MerchantID = %s,
@@ -550,6 +568,7 @@ class Wooecpay_Payment_Helper
                 TWQRTradeNo = %s,
                 updated_at = CURRENT_TIMESTAMP
                 WHERE order_id = %d AND merchant_trade_no = %s AND is_completed_duplicate = 0",
+                $table_name,
                 $info['RtnCode'],
                 $info['MerchantID'],
                 $info['MerchantTradeNo'],
@@ -606,9 +625,7 @@ class Wooecpay_Payment_Helper
                 $info['TWQRTradeNo'] ?? null,
                 $order_id,
                 $info['MerchantTradeNo']
-            );
-
-            $wpdb->query($sql);
+            ));
         }
     }
 
@@ -691,10 +708,11 @@ class Wooecpay_Payment_Helper
         $total_success_times = $wpdb->get_var(
             $wpdb->prepare(
                 "SELECT TotalSuccessTimes
-                FROM $table_name
+                FROM %i
                 WHERE MerchantTradeNo = %s AND payment_method = %s
                 ORDER BY TotalSuccessTimes DESC
                 LIMIT 1",
+                $table_name,
                 $merchant_trade_no,
                 'Wooecpay_Gateway_Dca'
             )
@@ -754,20 +772,29 @@ class Wooecpay_Payment_Helper
         $table_name = $wpdb->prefix . 'ecpay_orders_payment_status';
 
         // 檢查表是否存在
-        $isTableExists = $wpdb->get_var("SHOW TABLES LIKE '$table_name'") === $table_name;
+        $isTableExists = $wpdb->get_var(
+            $wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table_name))
+        ) === $table_name;
 
         if (!$isTableExists) {
+            return null;
+        }
+
+        $allowed_fields = ['PaymentType'];
+        if (!in_array($field, $allowed_fields, true)) {
             return null;
         }
 
         // 查詢指定欄位的值
         $result = $wpdb->get_var(
             $wpdb->prepare(
-                "SELECT $field
-                FROM $table_name
+                "SELECT %i
+                FROM %i
                 WHERE order_id = %d
                 ORDER BY id DESC
                 LIMIT 1",
+                $field,
+                $table_name,
                 $order_id
             )
         );

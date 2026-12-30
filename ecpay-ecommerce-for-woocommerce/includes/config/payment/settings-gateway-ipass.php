@@ -1,17 +1,23 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 return [
     'enabled' => [
-        'title' => __('Enable/Disable', 'woocommerce'),
+        'title' => __('Enable/Disable', 'ecpay-ecommerce-for-woocommerce'),
+        /* translators: %s: Gateway method title */
         'label' => sprintf(__('Enable %s', 'ecpay-ecommerce-for-woocommerce'), $this->method_title),
         'type' => 'checkbox',
         'default' => 'no',
     ],
     'description' => [
-        'title' => __('Description', 'woocommerce'),
+        'title' => __('Description', 'ecpay-ecommerce-for-woocommerce'),
         'type' => 'text',
         'default' => $this->order_button_text,
         'desc_tip' => true,
-        'description' => __('This controls the description which the user sees during checkout.', 'woocommerce'),
+        'description' => __('This controls the description which the user sees during checkout.', 'ecpay-ecommerce-for-woocommerce'),
     ],
     'min_amount' => [
         'title' => __('A minimum order amount', 'ecpay-ecommerce-for-woocommerce'),

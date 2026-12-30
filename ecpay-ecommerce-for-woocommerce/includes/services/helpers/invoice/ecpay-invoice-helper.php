@@ -4,6 +4,10 @@ namespace Helpers\Invoice;
 use Ecpay\Sdk\Exceptions\RtnException;
 use Ecpay\Sdk\Factories\Factory;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class Wooecpay_Invoice_Helper {
     /**
      * 發票開立方式代碼-個人

@@ -4,6 +4,10 @@ use Automattic\WooCommerce\StoreApi\StoreApi;
 use Automattic\WooCommerce\StoreApi\Schemas\ExtendSchema;
 use Automattic\WooCommerce\StoreApi\Schemas\V1\CheckoutSchema;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 add_action(
     'woocommerce_blocks_loaded',
     function() {

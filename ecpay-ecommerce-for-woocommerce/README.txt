@@ -1,10 +1,10 @@
-=== ecpay-ecommerce-for-woocommerce ===
+=== ECPay Ecommerce for WooCommerce ===
 Contributors: ecpaytechsupport
 Tags: shop, cart, checkout, payment, ecpay
-Requires at least: 6.0
-Tested up to: 7.1
-Requires PHP: 8.2
-Stable tag: 1.1.2612081
+Requires at least: 6.3
+Tested up to: 7.2
+Requires PHP: 8.3
+Stable tag: 1.1.2612280
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,13 +13,16 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 == Frequently Asked Questions ==
 = 系統需求 =
 
-- PHP version 8.2
+- PHP version 8.3
 - MySQL version 5.7 or greater
 
 = 其它問題 =
 請來信詢問綠界技術服務信箱: techsupport@ecpay.com.tw
 
 == Changelog ==
+v1.1.2612280
+安全性修正
+
 v1.1.2612081
 安全性修正
 物流狀態驗證機制，強化訂單備註安全性
@@ -205,7 +208,7 @@ Upgrade Notice 請使用https://github.com/ECPay/Woocommerce_ECPAY
 -----------------
 | Wordpress  | WooCommerce | PHP |
 | :---------: | :----------: | :----------: |
-| 6.5.3 | 8.8.0 | 8.2 |
+| 7.1 | 11.3.1 | 8.3 |
 
 
 安裝

@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class Wooecpay_Gateway_Ipass extends Wooecpay_Gateway_Base
 {
     protected $payment_type;

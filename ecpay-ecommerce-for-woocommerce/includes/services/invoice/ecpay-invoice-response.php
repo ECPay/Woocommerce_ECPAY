@@ -3,6 +3,10 @@
 use Ecpay\Sdk\Exceptions\RtnException;
 use Helpers\Invoice\Wooecpay_Invoice_Helper;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class Wooecpay_Invoice_Response
 {
     protected $invoiceHelper;
@@ -24,10 +28,10 @@ class Wooecpay_Invoice_Response
                 if ($order = wc_get_order($order_id)) {
 
                     // 更新訂單
-                    $invoice_number = sanitize_text_field($_POST['invoicenumber']);
-                    $invoice_date   = sanitize_text_field($_POST['invoicedate']);
-                    $invoice_time   = sanitize_text_field($_POST['invoicetime']);
-                    $invoice_code   = sanitize_text_field($_POST['invoicecode']);
+                    $invoice_number = isset($_POST['invoicenumber']) ? sanitize_text_field(wp_unslash($_POST['invoicenumber'])) : '';
+                    $invoice_date   = isset($_POST['invoicedate']) ? sanitize_text_field(wp_unslash($_POST['invoicedate'])) : '';
+                    $invoice_time   = isset($_POST['invoicetime']) ? sanitize_text_field(wp_unslash($_POST['invoicetime'])) : '';
+                    $invoice_code   = isset($_POST['invoicecode']) ? sanitize_text_field(wp_unslash($_POST['invoicecode'])) : '';
 
                     $order->update_meta_data( '_wooecpay_invoice_no', $invoice_number );
                     $order->update_meta_data( '_wooecpay_invoice_date', $invoice_date.' '.$invoice_time );

@@ -1,9 +1,10 @@
 <?php
-/**
- * 
- */
 
 use Automattic\WooCommerce\Blocks\Integrations\IntegrationInterface;
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
 
 define('ORDD_BLOCK_VERSION', '1.0.0');
 

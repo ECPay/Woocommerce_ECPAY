@@ -1,12 +1,17 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 return [
     'tax_status' => [
-        'title' => __('Tax status', 'woocommerce'),
+        'title' => __('Tax status', 'ecpay-ecommerce-for-woocommerce'),
         'type' => 'select',
         'default' => 'none',
         'options' => [
-            'taxable' => __('Taxable', 'woocommerce'),
-            'none' => _x('None', 'Tax status', 'woocommerce')
+            'taxable' => __('Taxable', 'ecpay-ecommerce-for-woocommerce'),
+            'none' => _x('None', 'Tax status', 'ecpay-ecommerce-for-woocommerce')
         ],
         'class' => 'wc-enhanced-select',
     ],
@@ -18,15 +23,15 @@ return [
         'step' => 1
     ],
     'cost_requires' => [
-        'title' => __('Free shipping requires...', 'woocommerce'),
+        'title' => __('Free shipping requires...', 'ecpay-ecommerce-for-woocommerce'),
         'type' => 'select',
         'default' => '',
         'options' => [
-            '' => __('N/A', 'woocommerce'),
-            'coupon'     => __('A valid free shipping coupon', 'woocommerce'),
-            'min_amount' => __('A minimum order amount', 'woocommerce'),
-            'min_amount_or_coupon'     => __('A minimum order amount OR a coupon', 'woocommerce'),
-            'min_amount_and_coupon'       => __('A minimum order amount AND a coupon', 'woocommerce'),
+            '' => __('N/A', 'ecpay-ecommerce-for-woocommerce'),
+            'coupon'     => __('A valid free shipping coupon', 'ecpay-ecommerce-for-woocommerce'),
+            'min_amount' => __('A minimum order amount', 'ecpay-ecommerce-for-woocommerce'),
+            'min_amount_or_coupon'     => __('A minimum order amount OR a coupon', 'ecpay-ecommerce-for-woocommerce'),
+            'min_amount_and_coupon'       => __('A minimum order amount AND a coupon', 'ecpay-ecommerce-for-woocommerce'),
         ],
         'class' => 'wc-enhanced-select'
     ],
@@ -35,7 +40,7 @@ return [
         'type' => 'price',
         'default' => 0,
         'placeholder' => wc_format_localized_price(0),
-        'description' => __('Users will need to spend this amount to get free shipping (if enabled above).', 'woocommerce'),
+        'description' => __('Users will need to spend this amount to get free shipping (if enabled above).', 'ecpay-ecommerce-for-woocommerce'),
         'desc_tip' => true
     ]
 ];

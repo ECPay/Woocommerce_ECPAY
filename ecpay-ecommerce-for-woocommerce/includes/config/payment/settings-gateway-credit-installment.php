@@ -1,18 +1,23 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 return [
     'enabled' => [
-        'title' => __('Enable/Disable', 'woocommerce'),
+        'title' => __('Enable/Disable', 'ecpay-ecommerce-for-woocommerce'),
         /* translators: %s: Gateway method title */
         'label' => sprintf(__('Enable %s', 'ecpay-ecommerce-for-woocommerce'), $this->method_title),
         'type' => 'checkbox',
         'default' => 'no',
     ],
     'description' => [
-        'title' => __('Description', 'woocommerce'),
+        'title' => __('Description', 'ecpay-ecommerce-for-woocommerce'),
         'type' => 'text',
         'default' => $this->order_button_text,
         'desc_tip' => true,
-        'description' => __('This controls the description which the user sees during checkout.', 'woocommerce'),
+        'description' => __('This controls the description which the user sees during checkout.', 'ecpay-ecommerce-for-woocommerce'),
     ],
     'min_amount' => [
         'title' => __('A minimum order amount', 'ecpay-ecommerce-for-woocommerce'),
@@ -33,12 +38,17 @@ return [
         'default' => '',
         'description' => '',
         'options' => [
+            /* translators: %d: Number of installment periods */
             3   => sprintf(__('%d Periods', 'ecpay-ecommerce-for-woocommerce'), 3),
+            /* translators: %d: Number of installment periods */
             6   => sprintf(__('%d Periods', 'ecpay-ecommerce-for-woocommerce'), 6),
+            /* translators: %d: Number of installment periods */
             12  => sprintf(__('%d Periods', 'ecpay-ecommerce-for-woocommerce'), 12),
+            /* translators: %d: Number of installment periods */
             18  => sprintf(__('%d Periods', 'ecpay-ecommerce-for-woocommerce'), 18),
+            /* translators: %d: Number of installment periods */
             24  => sprintf(__('%d Periods', 'ecpay-ecommerce-for-woocommerce'), 24),
-            30  => sprintf(__('%s', 'ecpay-ecommerce-for-woocommerce'), '圓夢計畫'),
+            30  => __('圓夢計畫', 'ecpay-ecommerce-for-woocommerce'),
         ],
         'desc_tip' => true,
         'custom_attributes' => [
@@ -46,5 +56,3 @@ return [
         ],
     ]
 ];
-
-

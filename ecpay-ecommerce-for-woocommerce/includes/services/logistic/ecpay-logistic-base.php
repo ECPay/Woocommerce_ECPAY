@@ -5,6 +5,10 @@ use Ecpay\Sdk\Services\UrlService;
 use Ecpay\Sdk\Exceptions\RtnException;
 
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class Wooecpay_Logistic_Base extends WC_Shipping_Method
 {
     protected $min_amount;

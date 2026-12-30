@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class Wooecpay_Logistic_CVS_Family extends Wooecpay_Logistic_Base
 {
     public function __construct($instance_id = 0)

@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class Wooecpay_Logistic_Cvs_711 extends Wooecpay_Logistic_Base
 {
     public static $logistics_type       = 'CVS';

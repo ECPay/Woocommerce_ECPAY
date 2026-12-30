@@ -1,4 +1,9 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 return [
     [
         'title' => __('E-Invoice setting', 'ecpay-ecommerce-for-woocommerce'),

@@ -5,6 +5,10 @@ use Ecpay\Sdk\Exceptions\RtnException;
 use Ecpay\Sdk\Factories\Factory;
 use Ecpay\Sdk\Services\AesService;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class Wooecpay_Logistic_Helper {
     /**
      * 產生物流訂單
@@ -17,7 +21,7 @@ class Wooecpay_Logistic_Helper {
         ];
 
         if ($order_id == '') {
-            $order_id = isset($_POST['order_id']) ? sanitize_text_field($_POST['order_id']) : '';
+            $order_id = isset($_POST['order_id']) ? sanitize_text_field(wp_unslash($_POST['order_id'])) : '';
         }
 
         if ($order = wc_get_order($order_id)) {
@@ -559,6 +563,38 @@ class Wooecpay_Logistic_Helper {
         // 產生符合永久連結格式的API URL
         $symbol = (strpos($url, '?') === false) ? '?' : '&';
         return $url . $symbol;
+    }
+
+    public function output_autosubmit_form($form_html) {
+        $submit_script = '<script type="text/javascript">document.getElementById("ecpay-form").submit();</script>';
+        $form_html     = str_replace('<!DOCTYPE html>', '', $form_html);
+        $form_html     = str_replace($submit_script, '', $form_html);
+
+        $allowed_form_html = [
+            'html'  => [],
+            'head'  => [],
+            'meta'  => [
+                'charset' => true,
+            ],
+            'body'  => [],
+            'form'  => [
+                'id'     => true,
+                'method' => true,
+                'target' => true,
+                'action' => true,
+            ],
+            'input' => [
+                'type'  => true,
+                'name'  => true,
+                'value' => true,
+            ],
+            'script' => [
+                'type' => true,
+            ],
+        ];
+
+        $form_html = str_replace('</body>', $submit_script . '</body>', $form_html);
+        echo '<!DOCTYPE html>' . wp_kses($form_html, $allowed_form_html);
     }
 
     public function generate_ecpay_map_form($shipping_method_id, $order_id) {

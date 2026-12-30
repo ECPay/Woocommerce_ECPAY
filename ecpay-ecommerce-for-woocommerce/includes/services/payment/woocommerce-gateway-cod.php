@@ -5,6 +5,10 @@ use Ecpay\Sdk\Factories\Factory;
 use Helpers\Logistic\Wooecpay_Logistic_Helper;
 use Helpers\Payment\Wooecpay_Payment_Helper;
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class Wooecpay_Gateway_Cod extends Wooecpay_Gateway_Base {
     protected $logisticHelper;
     protected $paymentHelper;
@@ -52,10 +56,14 @@ class Wooecpay_Gateway_Cod extends Wooecpay_Gateway_Base {
 
     public function redirect_map_preprocessor() {
         // 解析訂單編號
-        $id       = str_replace(' ', '+', $_GET['id']);
+        $raw_id   = isset($_GET['id']) ? sanitize_text_field(wp_unslash($_GET['id'])) : '';
+        $id       = str_replace(' ', '+', $raw_id);
         $order_id = $this->logisticHelper->decrypt_order_id($id);
 
         $order = wc_get_order($order_id);
+        if (!$order) {
+            exit;
+        }
 
         $payment_method = $order->get_payment_method(); // 付款方式
 
@@ -64,9 +72,7 @@ class Wooecpay_Gateway_Cod extends Wooecpay_Gateway_Base {
 
         if (empty($shipping_method_id)) {
             $shippping_tag = false;
-
         } else {
-
             $shipping_method_id = reset($shipping_method_id);
             $shipping_method_id = $shipping_method_id->get_method_id();
             $shippping_tag      = true;
@@ -101,10 +107,13 @@ class Wooecpay_Gateway_Cod extends Wooecpay_Gateway_Base {
 
                 ecpay_log('轉導電子地圖 ' . print_r($input, true), 'D00001', $order_id);
 
-                echo $autoSubmitFormService->generate($input, $api_logistic_info['action']);
+                // SDK 產生的整頁自動送出表單 HTML
+                $this->logisticHelper->output_autosubmit_form(
+                    $autoSubmitFormService->generate($input, $api_logistic_info['action'])
+                );
 
             } catch (RtnException $e) {
-                // echo wp_kses_post( '(' . $e->getCode() . ')' . $e->getMessage() ) . PHP_EOL;
+                // echo '(' . esc_html($e->getCode()) . ')' . esc_html($e->getMessage()) . PHP_EOL;
             }
         }
 
@@ -113,18 +122,20 @@ class Wooecpay_Gateway_Cod extends Wooecpay_Gateway_Base {
 
     public function logistic_map_response() {
         // 解析訂單編號
-        $id       = str_replace(' ', '+', $_GET['id']);
+        $raw_id   = isset($_GET['id']) ? sanitize_text_field(wp_unslash($_GET['id'])) : '';
+        $id       = str_replace(' ', '+', $raw_id);
         $order_id = $this->logisticHelper->decrypt_order_id($id);
         $order    = wc_get_order($order_id);
+        if (!$order) {
+            exit;
+        }
 
         $payment_method     = $order->get_payment_method(); // 付款方式
         $shipping_method_id = $order->get_items('shipping'); // 物流方式
 
         if (empty($shipping_method_id)) {
             $shippping_tag = false;
-
         } else {
-
             $shipping_method_id = reset($shipping_method_id);
             $shipping_method_id = $shipping_method_id->get_method_id();
             $shippping_tag      = true;
@@ -144,17 +155,17 @@ class Wooecpay_Gateway_Cod extends Wooecpay_Gateway_Base {
 
                 // 是否啟用超商離島物流
                 if (in_array('Wooecpay_Logistic_CVS_711', get_option('wooecpay_enabled_logistic_outside', []))) {
-
+                    $cvs_outside = isset($_POST['CVSOutSide']) ? sanitize_text_field(wp_unslash($_POST['CVSOutSide'])) : '';
                     // 門市檢查
-                    $is_valid = $this->logisticHelper->check_cvs_is_valid($shipping_method_id, $_POST['CVSOutSide']);
+                    $is_valid = $this->logisticHelper->check_cvs_is_valid($shipping_method_id, $cvs_outside);
                 }
 
                 if ($is_valid) {
 
-                    $CVSStoreID   = sanitize_text_field($_POST['CVSStoreID']);
-                    $CVSStoreName = sanitize_text_field($_POST['CVSStoreName']);
-                    $CVSAddress   = sanitize_text_field($_POST['CVSAddress']);
-                    $CVSTelephone = sanitize_text_field($_POST['CVSTelephone']);
+                    $CVSStoreID   = sanitize_text_field(wp_unslash($_POST['CVSStoreID']));
+                    $CVSStoreName = isset($_POST['CVSStoreName']) ? sanitize_text_field(wp_unslash($_POST['CVSStoreName'])) : '';
+                    $CVSAddress   = isset($_POST['CVSAddress']) ? sanitize_text_field(wp_unslash($_POST['CVSAddress'])) : '';
+                    $CVSTelephone = isset($_POST['CVSTelephone']) ? sanitize_text_field(wp_unslash($_POST['CVSTelephone'])) : '';
 
                     // 驗證
                     if (mb_strlen($CVSStoreName, "utf-8") > 10) {
@@ -167,7 +178,7 @@ class Wooecpay_Gateway_Cod extends Wooecpay_Gateway_Base {
                         $CVSTelephone = substr($CVSTelephone, 0, 20);
                     }
                     if (strlen($CVSStoreID) > 10) {
-                        $CVSStoreID = substr($CVSTelephone, 0, 10);
+                        $CVSStoreID = substr($CVSStoreID, 0, 10);
                     }
 
                     $order->set_shipping_company('');
@@ -175,15 +186,22 @@ class Wooecpay_Gateway_Cod extends Wooecpay_Gateway_Base {
                     $order->set_shipping_city('');
                     $order->set_shipping_state('');
                     $order->set_shipping_postcode('');
-                    $order->set_shipping_address_1($_POST['CVSAddress']);
+                    $order->set_shipping_address_1($CVSAddress);
 
                     $order->update_meta_data('_ecpay_logistic_cvs_store_id', $CVSStoreID);
                     $order->update_meta_data('_ecpay_logistic_cvs_store_name', $CVSStoreName);
                     $order->update_meta_data('_ecpay_logistic_cvs_store_address', $CVSAddress);
                     $order->update_meta_data('_ecpay_logistic_cvs_store_telephone', $CVSTelephone);
 
-                    $order->add_order_note(sprintf(__('Change store %1$s (%2$s)', 'ecpay-ecommerce-for-woocommerce'), $CVSStoreName, $CVSStoreID));
-
+                    $order->add_order_note(
+                        sprintf(
+                            /* translators: 1: CVS store name, 2: CVS store ID */
+                            __('Change store %1$s (%2$s)', 'ecpay-ecommerce-for-woocommerce'),
+                            $CVSStoreName,
+                            $CVSStoreID
+                        )
+                    );
+                    
                     $order->save();
 
                     $order->update_status('processing');
@@ -198,7 +216,7 @@ class Wooecpay_Gateway_Cod extends Wooecpay_Gateway_Base {
                     $order_received_url = wc_get_endpoint_url('order-received', $order->get_id(), wc_get_checkout_url());
                     $order_received_url = add_query_arg('key', $order->get_order_key(), $order_received_url);
 
-                    wp_redirect($order_received_url);
+                    wp_safe_redirect($order_received_url);
 
                     exit;
 
@@ -211,11 +229,11 @@ class Wooecpay_Gateway_Cod extends Wooecpay_Gateway_Base {
                     $canceled_url = $this->logisticHelper->get_permalink(WC()->api_request_url('wooecpay_logistic_cancel_order_cod', true)) . 'id=' . $id;
 
                     // 提示訊息
-                    echo '<script> ';
-                    echo '    if (confirm("' . $confirm_msg . '")) {';
-                    echo '        window.location.href = "' . $redirect_cvs_map_url . '"; ';
+                    echo '<script>';
+                    echo '    if (confirm(' . wp_json_encode($confirm_msg) . ')) {';
+                    echo '        window.location.href = ' . wp_json_encode(esc_url_raw($redirect_cvs_map_url)) . ';';
                     echo '    } else {';
-                    echo '        window.location.href = "' . $canceled_url . '"; ';
+                    echo '        window.location.href = ' . wp_json_encode(esc_url_raw($canceled_url)) . ';';
                     echo '    }';
                     echo '</script>';
                 }
@@ -254,7 +272,8 @@ class Wooecpay_Gateway_Cod extends Wooecpay_Gateway_Base {
     // 取消訂單
     public function cancel_order_cod() {
         // 解析訂單編號
-        $id       = str_replace(' ', '+', $_GET['id']);
+        $raw_id   = isset($_GET['id']) ? sanitize_text_field(wp_unslash($_GET['id'])) : '';
+        $id       = str_replace(' ', '+', $raw_id);
         $order_id = $this->logisticHelper->decrypt_order_id($id);
 
         if (!$order = wc_get_order($order_id)) {
@@ -272,6 +291,45 @@ class Wooecpay_Gateway_Cod extends Wooecpay_Gateway_Base {
 
         // 錯誤提示畫面
         $template_file = 'logistic/cvs_map_error.php';
+
+        wp_enqueue_style(
+            'wooecpay-cvs-map-error-fonts',
+            'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@100;300;400;500;700&display=swap',
+            [],
+            null
+        );
+        wp_enqueue_style(
+            'wooecpay-cvs-map-error',
+            WOOECPAY_PLUGIN_URL . 'public/css/cvs_map_error/cvs_map_error.css',
+            [],
+            WOOECPAY_VERSION
+        );
+
+        wp_enqueue_script('jquery');
+        wp_enqueue_script(
+            'wooecpay-cvs-map-error-actions',
+            WOOECPAY_PLUGIN_URL . 'public/js/cvs_map_error/app/actions.js',
+            ['jquery'],
+            WOOECPAY_VERSION,
+            true
+        );
+        wp_enqueue_script(
+            'wooecpay-cvs-map-error-lottie',
+            WOOECPAY_PLUGIN_URL . 'public/js/cvs_map_error/libs/lottie.min.js',
+            [],
+            WOOECPAY_VERSION,
+            true
+        );
+        wp_add_inline_script(
+            'wooecpay-cvs-map-error-lottie',
+            'var svgContainer = document.getElementById("svgContainer");' .
+                'var animItem = bodymovin.loadAnimation({' .
+                    'wrapper: svgContainer, animType: "svg", loop: false, path: ' .
+                    wp_json_encode(WOOECPAY_PLUGIN_URL . 'public/images/cvs_map_error/pay_fail.json') .
+                '});',
+            'after'
+        );
+
         wc_get_template($template_file, ['back_url' => home_url()], '', WOOECPAY_PLUGIN_INCLUDE_DIR . '/templates/');
 
         exit;

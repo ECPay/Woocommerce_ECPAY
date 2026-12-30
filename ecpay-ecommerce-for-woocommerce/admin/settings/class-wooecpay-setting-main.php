@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 class Wooecpay_Setting_Main extends WC_Settings_Page {
 
 	public function __construct() {

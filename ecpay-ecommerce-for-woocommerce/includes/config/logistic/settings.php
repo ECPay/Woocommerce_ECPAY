@@ -1,4 +1,9 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 return [
     [
         'title' => __('Shipping settings', 'ecpay-ecommerce-for-woocommerce'),
@@ -29,8 +34,8 @@ return [
         'type' => 'select',
         'default' => 'C2C',
         'options' => [
-            'C2C' => __('C2C', 'Cvs type', 'ecpay-ecommerce-for-woocommerce'),
-            'B2C' => __('B2C', 'Cvs type', 'ecpay-ecommerce-for-woocommerce'),
+            'C2C' => _x('C2C', 'Cvs type', 'ecpay-ecommerce-for-woocommerce'),
+            'B2C' => _x('B2C', 'Cvs type', 'ecpay-ecommerce-for-woocommerce'),
         ]
     ],
     [
@@ -112,13 +117,12 @@ return [
         'id' => 'wooecpay_payment_options',
         'type' => 'title',
     ],
-        [
+    [
         'name'     => __( 'ECPay sandbox', 'ecpay-ecommerce-for-woocommerce'),
         'type'     => 'checkbox',
         'desc'     => __( 'ECPay sandbox', 'ecpay-ecommerce-for-woocommerce'),
         'id'       => 'wooecpay_enabled_logistic_stage',
         'default'  => 'yes',
-        'desc' => __('ECPay sandbox', 'ecpay-ecommerce-for-woocommerce')
     ],
     [
         'title' => __('MerchantID', 'ecpay-ecommerce-for-woocommerce'),
